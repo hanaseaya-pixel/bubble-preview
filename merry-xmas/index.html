@@ -177,7 +177,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
 })();
 
 const stage=document.getElementById("stage");
-let renderer,scene,camera,controls,group,key,dist=1,touched=false,t0=performance.now();
+let renderer,scene,camera,controls,group,key,box=null,dist=1,touched=false,t0=performance.now();
 try{
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -211,7 +211,7 @@ function resize(){
   const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h||!renderer) return;
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); fit();
 }
-let box=null;
+
 function fit(){
   if(!box) return;
   const size=box.getSize(new THREE.Vector3()), fov=camera.fov*Math.PI/180;
