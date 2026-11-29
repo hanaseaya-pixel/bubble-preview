@@ -163,7 +163,7 @@ const EMBED = /[?&]embed/.test(location.search);
 if(EMBED){
   document.documentElement.classList.add("embed");
   document.documentElement.setAttribute("data-theme","light");
-  const send=()=>{try{parent.postMessage({bubblePreviewHeight:document.documentElement.scrollHeight},"*")}catch(e){}};
+  const send=()=>{try{const w=document.querySelector(".wrap");parent.postMessage({bubblePreviewHeight:Math.ceil(w?w.getBoundingClientRect().height:document.body.scrollHeight)},"*")}catch(e){}};
   new ResizeObserver(send).observe(document.body); window.addEventListener("load",send);
 }
 /* ===== 가게에서 바꾸는 설정 ===== */
