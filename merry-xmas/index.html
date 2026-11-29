@@ -154,7 +154,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
     <dl class="facts">
       <dt>소재</dt><dd>무광 PLA (옥수수 전분 등 식물 유래 원료로 만든 소재)</dd>
       <dt>제작</dt><dd>3D 프린터로 한 피스씩 출력하는 주문 제작 상품</dd>
-      <dt>표면</dt><dd>은은한 무광 · 3D 프린팅 특유의 얇은 결이 보일 수 있어요</dd>
+      <dt>표면</dt><dd>보송보송한 <b>퍼지 질감</b> · 표면 전체에 오돌토돌한 결을 넣어 출력해요</dd>
       <dt>구성</dt><dd>11피스 1세트 (색상·디자인 변경 불가)</dd>
       <dt>제작 기간</dt><dd>주문 후 영업일 기준 7~10일 (제작 후 발송)</dd>
     </dl>
@@ -236,6 +236,27 @@ function fit(){
   controls.target.copy(box.getCenter(new THREE.Vector3()));
   camera.position.set(0,dist*0.12,dist).add(controls.target); controls.update();
 }
+// 퍼지 스킨(보송보송한 결) 표현: 표면 노멀을 3D 노이즈로 흔들어 오돌토돌한 질감을 냄 (단위 mm)
+function fuzzy(mat, freq=0.85, strength=0.55){
+  mat.onBeforeCompile=sh=>{
+    sh.uniforms.fzFreq={value:freq}; sh.uniforms.fzStr={value:strength};
+    sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vFzPos;")
+      .replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvFzPos=(modelMatrix*vec4(transformed,1.0)).xyz;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vFzPos; uniform float fzFreq; uniform float fzStr;
+float fzH(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float fzN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(fzH(i),fzH(i+vec3(1,0,0)),f.x),mix(fzH(i+vec3(0,1,0)),fzH(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(fzH(i+vec3(0,0,1)),fzH(i+vec3(1,0,1)),f.x),mix(fzH(i+vec3(0,1,1)),fzH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fzF(vec3 p){return fzN(p)*0.55+fzN(p*2.03)*0.3+fzN(p*4.1)*0.15;}`)
+      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+{ vec3 p=vFzPos*fzFreq; float e=0.12; float n0=fzF(p);
+  vec3 gw=vec3(fzF(p+vec3(e,0,0))-n0,fzF(p+vec3(0,e,0))-n0,fzF(p+vec3(0,0,e))-n0)/e;
+  vec3 gv=mat3(viewMatrix)*gw; gv-=dot(gv,normal)*normal;
+  normal=normalize(normal-fzStr*gv); }`);
+  };
+  return mat;
+}
 Promise.all([fetch("set.json").then(r=>r.json()),fetch("set.b64.txt").then(r=>r.text())]).then(([idx,b64])=>{
   const s=atob(b64.trim()),u=new Uint8Array(s.length); for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i); const buf=u.buffer;
   for(const d of idx){
@@ -243,7 +264,7 @@ Promise.all([fetch("set.json").then(r=>r.json()),fetch("set.b64.txt").then(r=>r.
     g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(buf,d.o,d.v*3),3));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,d.o+d.v*12,d.t*3),1));
     g.computeVertexNormals();
-    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial(d.name==="FIN_X_Star"?{color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.38,metalness:0.75}:{color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.8,metalness:0}));
+    const m=new THREE.Mesh(g,fuzzy(new THREE.MeshStandardMaterial(d.name==="FIN_X_Star"?{color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.45,metalness:0.7}:{color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.9,metalness:0})));
     m.castShadow=true; m.receiveShadow=true; group.add(m);
   }
   box=new THREE.Box3().setFromObject(group); letters=box.clone();
