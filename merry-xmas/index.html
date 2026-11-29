@@ -33,6 +33,11 @@ p{margin:0}
 .stage .tag{position:absolute;left:12px;top:10px;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.8);padding:2px 10px;border-radius:999px}
 .stage .hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--muted)}
 .stage .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.scenes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.scene-btn{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.scene-btn:hover{border-color:var(--green)}
+.scene-btn:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.scene-btn[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
 .price{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap}
 .price b{font-family:var(--display);font-weight:400;font-size:32px;font-variant-numeric:tabular-nums}
 .price span{color:var(--muted);font-size:13px}
@@ -77,6 +82,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
       <div class="loading" id="loading">3D 모델 불러오는 중…</div>
       <span class="hint">드래그로 돌려보기</span>
     </div>
+    <div class="scenes" id="scenes" role="group" aria-label="배경 선택"><button type="button" class="scene-btn" data-scene="plain" aria-pressed="true">기본</button><button type="button" class="scene-btn" data-scene="tree" aria-pressed="false">트리 옆</button><button type="button" class="scene-btn" data-scene="window" aria-pressed="false">창가</button><button type="button" class="scene-btn" data-scene="door" aria-pressed="false">방문</button></div>
     <div class="price"><b>55,000원</b><span>세트 구성 그대로 · 색상 고정</span></div>
     <div class="chips"><span class="chip">총 11피스</span><span class="chip">무광 PLA</span><span class="chip">3D 프린팅 제작</span><span class="chip">제작 영업일 7~10일</span><span class="chip">가로 약 44cm</span></div>
     <span class="badge">실물 사진은 준비 중이에요 · 위 이미지는 3D 렌더링입니다</span>
@@ -177,7 +183,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
 })();
 
 const stage=document.getElementById("stage");
-let renderer,scene,camera,controls,group,key,box=null,dist=1,touched=false,t0=performance.now();
+let renderer,scene,camera,controls,group,key,box=null,letters=null,ground=null,props=null,warm=null,fitPad=1.12,dist=1,touched=false,t0=performance.now();
 try{
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -215,7 +221,7 @@ function resize(){
 function fit(){
   if(!box) return;
   const size=box.getSize(new THREE.Vector3()), fov=camera.fov*Math.PI/180;
-  dist=Math.max(size.x/camera.aspect,size.y)/(2*Math.tan(fov/2))*1.12+size.z;
+  dist=Math.max(size.x/camera.aspect,size.y)/(2*Math.tan(fov/2))*fitPad+size.z;
   controls.target.copy(box.getCenter(new THREE.Vector3()));
   camera.position.set(0,dist*0.12,dist).add(controls.target); controls.update();
 }
@@ -229,12 +235,90 @@ Promise.all([fetch("set.json").then(r=>r.json()),fetch("set.b64.txt").then(r=>r.
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial(d.name==="FIN_X_Star"?{color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.38,metalness:0.75}:{color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.8,metalness:0}));
     m.castShadow=true; m.receiveShadow=true; group.add(m);
   }
-  box=new THREE.Box3().setFromObject(group);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:0.1}));
+  box=new THREE.Box3().setFromObject(group); letters=box.clone();
+  ground=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:0.1}));
   ground.position.z=box.min.z-0.5; ground.receiveShadow=true; scene.add(ground);
   key.target.position.copy(box.getCenter(new THREE.Vector3()));
-  document.getElementById("loading").hidden=true; fit();
+  Object.assign(key.shadow.camera,{left:-900,right:900,top:900,bottom:-900,far:3000}); key.shadow.camera.updateProjectionMatrix();
+  document.getElementById("loading").hidden=true; setScene("plain");
 }).catch(()=>{document.getElementById("loading").textContent="3D 모델을 불러오지 못했어요. 새로고침해 주세요.";});
+
+/* ---------- 배경 장면: 기본 / 트리 옆 / 창가 / 방문 앞 ---------- */
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+const M=(c,r=0.85,m=0,e)=>new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:r,metalness:m},e?{emissive:lin(e),emissiveIntensity:1}:{}));
+function mesh(geo,mat,x,y,z,o={}){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=o.cast!==false;m.receiveShadow=true;if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;props.add(m);return m;}
+const boxG=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+function wall(color,z){mesh(new THREE.PlaneGeometry(6000,4000),M(color,0.95),0,0,z,{cast:false});}
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+function snowTex(){
+  const c=document.createElement("canvas");c.width=512;c.height=640;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,0,640);gr.addColorStop(0,"#16233F");gr.addColorStop(1,"#3D5B86");g.fillStyle=gr;g.fillRect(0,0,512,640);
+  g.fillStyle="#F6F1D8";g.beginPath();g.arc(390,120,46,0,7);g.fill();
+  const r=rnd(7);g.fillStyle="rgba(255,255,255,.9)";for(let i=0;i<260;i++){g.beginPath();g.arc(r()*512,r()*640,0.8+r()*2.6,0,7);g.fill();}
+  g.fillStyle="#E9EEF5";g.beginPath();g.moveTo(0,640);for(let x=0;x<=512;x+=32)g.lineTo(x,585+Math.sin(x/60)*14);g.lineTo(512,640);g.fill();
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+function xmasTree(x,base,z,h){
+  const t=new THREE.Group();props.add(t);t.position.set(x,base,z);
+  const add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;t.add(m);return m;};
+  add(new THREE.CylinderGeometry(h*.05,h*.06,h*.12,16),M("#6B4A32"),0,h*.06,0);
+  add(new THREE.CylinderGeometry(h*.19,h*.17,h*.12,24),M("#B3262B",0.7),0,h*.06,0);
+  const green=M("#2F5D3A",0.9), r=rnd(3), gold=M("#C9A23A",0.35,0.7), red=M("#B3262B",0.5), glow=M("#FFE9A8",0.4,0,"#FFD26A");
+  [[.34,.38,.20],[.27,.34,.42],[.19,.28,.62]].forEach(([rad,ht,y])=>{
+    add(new THREE.ConeGeometry(h*rad,h*ht,28),green,0,h*(y+ht/2),0);
+    for(let i=0;i<9;i++){const a=r()*6.28, f=.25+r()*.6, yy=h*(y+ht*(1-f)), rr=h*rad*f*.98;
+      add(new THREE.SphereGeometry(h*(.016+r()*.012),12,10),i%3===0?gold:(i%3===1?red:glow),Math.sin(a)*rr,yy,Math.cos(a)*rr);}
+  });
+  const s=add(new THREE.OctahedronGeometry(h*.045),gold,0,h*.92,0);s.scale.set(1,1.2,.6);
+  warm=new THREE.PointLight(0xffc27a,0.6,h*3);warm.position.set(x,base+h*.6,z+h*.4);props.add(warm);
+}
+function gift(x,base,z,w,c,rib){
+  mesh(boxG(w,w*.8,w),M(c,0.7),x,base+w*.4,z);
+  mesh(boxG(w*.18,w*.82,w*1.02),M(rib,0.5),x,base+w*.4,z,{cast:false});
+  mesh(boxG(w*1.02,w*.82,w*.18),M(rib,0.5),x,base+w*.4,z,{cast:false});
+}
+const SCENES={
+  plain:{label:"기본",build(){ground.visible=true;},frame:1.12},
+  tree:{label:"트리 옆",frame:1.0,build(L){
+    ground.visible=false; wall("#EADBC8",L.min.z-120);
+    const top=L.min.y; mesh(boxG(1300,30,300),M("#B98A5E",0.75),L.min.x+300,top-15,40);
+    xmasTree(L.max.x+175,top,-70,440); gift(L.min.x-85,top,60,85,"#2F5D3A","#C9A23A"); gift(L.max.x+120,top,170,58,"#B3262B","#F2F2EE");
+  },fit:L=>new THREE.Box3(new THREE.Vector3(L.min.x-140,L.min.y-30,L.min.z),new THREE.Vector3(L.max.x+330,L.min.y+450,L.max.z))},
+  window:{label:"창가",frame:1.0,build(L){
+    ground.visible=false; wall("#E4E9EE",L.min.z-60);
+    const cx=(L.min.x+L.max.x)/2, top=L.min.y, w=760, h=520, wy=top+40+h/2, wz=L.min.z-55;
+    mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:snowTex()}),cx,wy,wz,{cast:false});
+    const fm=M("#F7F7F3",0.6), t=26;
+    mesh(boxG(w+2*t,t,40),fm,cx,wy+h/2+t/2,wz+10); mesh(boxG(t,h,40),fm,cx-w/2-t/2,wy,wz+10); mesh(boxG(t,h,40),fm,cx+w/2+t/2,wy,wz+10);
+    mesh(boxG(14,h,24),fm,cx,wy,wz+6); mesh(boxG(w,14,24),fm,cx,wy+h*.12,wz+6);
+    mesh(boxG(w+140,26,260),M("#F7F7F3",0.55),cx,top-13,70);
+    mesh(new THREE.CylinderGeometry(42,34,80,24),M("#C8B49A",0.8),L.max.x+90,top+40,40);
+    mesh(new THREE.SphereGeometry(60,20,16),M("#3F6B48",0.9),L.max.x+90,top+110,40);
+  },fit:L=>new THREE.Box3(new THREE.Vector3(L.min.x-150,L.min.y-30,L.min.z),new THREE.Vector3(L.max.x+150,L.min.y+620,L.max.z))},
+  door:{label:"방문",frame:1.0,build(L){
+    ground.visible=false;
+    const cx=(L.min.x+L.max.x)/2, cy=(L.min.y+L.max.y)/2, dw=720, dh=1700, dz=L.min.z-15, floor=cy-dh*0.55;
+    wall("#E6E9E4",dz-40);
+    mesh(new THREE.PlaneGeometry(6000,3000),M("#B08A66",0.8),0,floor,1400,{rx:-Math.PI/2,cast:false});
+    mesh(boxG(dw,dh,30),M("#F4F1EA",0.7),cx,floor+dh/2,dz);
+    const fr=M("#D9CFC2",0.6); mesh(boxG(dw+80,40,50),fr,cx,floor+dh+20,dz); mesh(boxG(40,dh,50),fr,cx-dw/2-20,floor+dh/2,dz); mesh(boxG(40,dh,50),fr,cx+dw/2+20,floor+dh/2,dz);
+    const pm=M("#ECE7DE",0.7), py1=L.max.y+60, py2=L.min.y-60;
+    mesh(boxG(dw*.78,(floor+dh-70)-py1,8),pm,cx,(py1+floor+dh-70)/2,dz+17,{cast:false});
+    mesh(boxG(dw*.78,py2-(floor+70),8),pm,cx,(py2+floor+70)/2,dz+17,{cast:false});
+    mesh(new THREE.SphereGeometry(18,16,12),M("#C9A23A",0.3,0.8),cx+dw/2-60,floor+dh*.47,dz+40);
+    mesh(boxG(14,60,10),M("#C9A23A",0.3,0.8),cx+dw/2-60,floor+dh*.47,dz+18,{cast:false});
+  },fit:L=>new THREE.Box3(new THREE.Vector3(L.min.x-110,L.min.y-170,L.min.z),new THREE.Vector3(L.max.x+110,L.max.y+150,L.max.z))},
+};
+function setScene(id){
+  if(!letters) return;
+  if(props){scene.remove(props);props.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
+  props=new THREE.Group();scene.add(props);warm=null;
+  const sc=SCENES[id]; sc.build(letters);
+  box=sc.fit?sc.fit(letters):letters.clone(); fitPad=sc.frame; touched=false; fit();
+  document.querySelectorAll(".scene-btn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.scene===id));
+}
+
+document.getElementById("scenes").addEventListener("click",e=>{const b=e.target.closest(".scene-btn");if(b)setScene(b.dataset.scene);});
 </script>
 </body>
 </html>
