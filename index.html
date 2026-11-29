@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>버블레터 미리보기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 3D stage on the left (sticky on desktop), numbered order steps on the right; stacks on phones */
+:root{
+  --bg:#EEF1F5; --panel:#FFFFFF; --ink:#1C2230; --muted:#5E6878; --line:#D9DEE6;
+  --accent:#1F6FD1; --accent-ink:#FFFFFF; --stage:#E3E8EF; --chip:#F3F5F8; --warn:#B4542A;
+  --display:"Jua","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161E; --panel:#1A202B; --ink:#E9EDF3; --muted:#9AA4B4; --line:#2B3342;
+  --accent:#5AA2F0; --accent-ink:#0D1420; --stage:#1E2531; --chip:#222A37; --warn:#E39467; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161E; --panel:#1A202B; --ink:#E9EDF3; --muted:#9AA4B4; --line:#2B3342;
+  --accent:#5AA2F0; --accent-ink:#0D1420; --stage:#1E2531; --chip:#222A37; --warn:#E39467; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage-col{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.stage-col{position:static}}
+.stage{position:relative;background:var(--stage);border-radius:18px;aspect-ratio:4/3;max-width:100%;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .hud{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);pointer-events:none;flex-wrap:wrap}
+.stage .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.view-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.sw:focus-visible,.gchip:focus-visible,.size:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.step h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 12px;font-weight:700}
+.step h2 .n{font-family:var(--display);font-weight:400;color:var(--accent);font-size:18px;letter-spacing:.04em}
+textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:84px}
+.hint{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hint .bad{color:var(--warn)}
+.ins{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ins .btn{padding:4px 12px}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.size{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.size b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.1}
+.size span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.size[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gchip{font-family:var(--display);font-size:19px;min-width:40px;height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;display:grid;place-items:center;padding:0 8px;line-height:1}
+.gchip[aria-pressed="true"]{border-color:var(--ink);transform:translateY(-2px)}
+.gchip.br{min-width:auto;background:transparent;color:var(--muted);font-family:var(--body);font-size:12px;cursor:default;border:none;padding:0 2px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.sw{font:inherit;font-size:12.5px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 8px;cursor:pointer;text-align:left;line-height:1.25}
+.sw i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;gap:8px;flex-wrap:wrap}
+.total b{font-family:var(--display);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.copybox{width:100%;margin-top:10px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:120px}
+.toast{font-size:13px;color:var(--accent);font-weight:700}
+@media (max-width:480px){.stage{aspect-ratio:1/1}.stage .hud{font-size:11.5px}}
+.embed .wrap{padding-block:8px 16px}
+.embed header{display:none}
+.embed .grid{grid-template-columns:minmax(0,1fr)}
+.embed .stage-col{position:static}
+@media (prefers-reduced-motion:reduce){.gchip[aria-pressed="true"]{transform:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>버블레터 미리보기</h1>
+    <p>문구를 입력하면 실제 출력 모델로 3D 미리보기를 보여드려요.</p>
+  </header>
+
+  <div class="grid">
+    <div class="stage-col">
+      <div class="stage" id="stage">
+        <div class="loading" id="loading">3D 모델 불러오는 중…</div>
+        <div class="hud"><span id="hudSize">—</span><span>드래그로 돌려보기 · 글자 탭하면 선택</span></div>
+      </div>
+      <div class="view-btns">
+        <button class="btn" type="button" id="vFront">정면</button>
+        <button class="btn" type="button" id="vAngle">비스듬히</button>
+        <button class="btn" type="button" id="vTop">위에서</button>
+      </div>
+      <p class="note">모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
+    </div>
+
+    <div class="steps">
+      <section class="step">
+        <h2><span class="n">01</span>문구 입력</h2>
+        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 공백 · 줄바꿈 · ♥ · ★ · ! · -</label>
+        <textarea id="txt" rows="2" spellcheck="false" autocomplete="off">MERRY
+X-MAS</textarea>
+        <div class="hint"><span id="cnt">0 / 30자</span><span id="bad" class="bad"></span></div>
+        <div class="ins">
+          <button class="btn" type="button" data-ins="♥">♥ 하트</button>
+          <button class="btn" type="button" data-ins="★">★ 별</button>
+          <button class="btn" type="button" data-ins="!">! 느낌표</button>
+          <button class="btn" type="button" data-ins="-">- 하이픈</button>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">02</span>사이즈 선택</h2>
+        <div class="sizes" id="sizes"></div>
+        <p class="note" style="margin-top:8px">글자 세로 길이 기준이에요. 모든 글자에 같은 크기가 적용돼요.</p>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">03</span>글자별 색상</h2>
+        <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
+        <div class="swatches" id="swatches" role="group" aria-label="필라멘트 색상"></div>
+        <div class="row">
+          <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
+          <span class="note" id="curInfo"></span>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">04</span>주문 내용</h2>
+        <dl class="sum">
+          <dt>문구</dt><dd id="sText">—</dd>
+          <dt>사이즈</dt><dd id="sSize">—</dd>
+          <dt>수량</dt><dd id="sQty">—</dd>
+        </dl>
+        <div class="total"><span>예상 금액</span><b id="sTotal">0원</b></div>
+        <p class="note">배송비 별도 · 공백을 뺀 글자 1개씩 제작돼요.</p>
+        <div class="row">
+          <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+        <label class="note" for="copyText" style="display:block;margin-top:10px">복사한 내용을 주문서의 배송메모나 요청사항에 붙여넣어 주세요.</label>
+        <textarea class="copybox" id="copyText" readonly></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* 쇼핑몰 상세설명 안(iframe)에 들어갈 때: 밝은 테마 + 높이 알려주기 */
+const EMBED = /[?&]embed/.test(location.search);
+if(EMBED){
+  document.documentElement.classList.add("embed");
+  document.documentElement.setAttribute("data-theme","light");
+  const send=()=>{try{parent.postMessage({bubblePreviewHeight:document.documentElement.scrollHeight},"*")}catch(e){}};
+  new ResizeObserver(send).observe(document.body); window.addEventListener("load",send);
+}
+/* ===== 가게에서 바꾸는 설정 ===== */
+const SIZES = [
+  {cm:6,  price:7000},
+  {cm:10, price:11000},
+  {cm:14, price:18000},
+];
+const COLORS = [
+  ["메이플 레드","#B3262B"],["코랄 핑크","#F08A80"],["번트 오렌지","#D2652D"],["노란색","#F5C518"],
+  ["연노랑","#F6E7A1"],["sk스킨톤","#F1C8A8"],["밝은 나무색","#DDBB8A"],["연갈색","#C7A27C"],
+  ["밤색","#6E3B2A"],["다크 브라운","#4A2E1E"],["연녹색","#A8D58A"],["밀크 그린","#C9E3C1"],
+  ["민트 그린","#9ED9C3"],["소나무 녹색","#2F5D3A"],["아이스 블루","#A9D6E8"],["써니 블루","#3BA3E0"],
+  ["사파이어 블루","#1F4FA3"],["연보라색","#D6C6EC"],["라일락 퍼플","#B9A2D4"],["노블 퍼플","#5B3A8C"],
+  ["미드나잇 블랙","#1E1E22"],["흰색","#F4F4F0"],
+];
+const MAX = 30;
+const REF_H = 29.5;           // 원본 모델 글자 세로(mm)
+const GAP = -0.6;             // 글자 사이 간격(mm, 원본 기준)
+/* ============================== */
+
+const MAP = {"♥":"heart","♡":"heart","★":"star","☆":"star","*":"star","!":"excl","-":"dash"};
+const SHOW = {heart:"♥",star:"★",excl:"!",dash:"-"};
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString("ko-KR")+"원";
+const ci = name => COLORS.findIndex(c=>c[0]===name);
+
+let sizeIdx = 1, cur = 0, colors = [];
+// 첫 화면 예시: MERRY X-MAS
+const sample = ["노란색","노란색","노란색","노란색","노란색","메이플 레드","흰색","메이플 레드","소나무 녹색","메이플 레드"].map(ci);
+colors = sample.slice();
+let lastColor = 0;
+
+function parse(raw){
+  const lines=[[]]; const bad=new Set(); let n=0;
+  for(const ch0 of raw.toUpperCase()){
+    if(ch0==="\n"){ if(lines.length<4) lines.push([]); continue; }
+    if(ch0===" "||ch0==="　"){ lines[lines.length-1].push(null); continue; }
+    let k = /[A-Z]/.test(ch0)?ch0:MAP[ch0];
+    if(!k){ bad.add(ch0); continue; }
+    if(n>=MAX) continue;
+    lines[lines.length-1].push(k); n++;
+  }
+  return {lines,bad:[...bad],n};
+}
+
+/* ---------- 3D ---------- */
+const stage=$("stage");
+let renderer,scene,camera,controls,glyphData=null,group,meshes=[],geoCache={};
+function initThree(){
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(30,1,1,5000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a93a3,0.75));
+  const key=new THREE.DirectionalLight(0xffffff,0.85); key.position.set(-60,120,160); key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:1,far:800});
+  scene.add(key); scene.add(key.target);
+  const rim=new THREE.DirectionalLight(0xffffff,0.35); rim.position.set(120,40,-80); scene.add(rim);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:0.12}));
+  ground.position.z=-0.2; ground.receiveShadow=true; scene.add(ground);
+  group=new THREE.Group(); scene.add(group);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=0.1; controls.enablePan=false;
+  controls.minPolarAngle=0.15; controls.maxPolarAngle=Math.PI-0.15;
+  new ResizeObserver(resize).observe(stage); resize();
+  renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+  renderer.domElement.addEventListener("pointerup",pick);
+  (function loop(){controls.update();animate();renderer.render(scene,camera);requestAnimationFrame(loop)})();
+}
+let down=null;
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+function geo(k){
+  if(geoCache[k]) return geoCache[k];
+  const d=glyphData.idx[k], buf=glyphData.bin;
+  const pos=new Float32Array(buf,d.o,d.v*3);
+  const ind=new Uint16Array(buf,d.o+d.v*12,d.t*3);
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setIndex(new THREE.BufferAttribute(ind,1));
+  g.computeVertexNormals(); return geoCache[k]=g;
+}
+let bounds={w:0,h:0,lineW:[]};
+function build(parsed){
+  if(!glyphData) return;
+  for(const m of meshes){group.remove(m); m.material.dispose();}
+  meshes=[];
+  const LINE_H=REF_H+6; let gi=0, maxW=0; const rows=[];
+  parsed.lines.forEach((line,li)=>{
+    let x=0; const row=[];
+    for(const k of line){
+      if(k===null){x+=REF_H*0.45; continue;}
+      const d=glyphData.idx[k], w=d.max[0]-d.min[0], h=d.max[1]-d.min[1];
+      const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(COLORS[colors[gi]??0][1]).convertSRGBToLinear(),roughness:0.82,metalness:0});
+      const m=new THREE.Mesh(geo(k),mat); m.castShadow=true;
+      // 기호는 글자 세로 중앙에 맞춤
+      const yOff = k.length>1 ? -(d.min[1]+d.max[1])/2 : -d.min[1]-REF_H/2;
+      m.userData={gi,baseX:x+w/2-((d.min[0]+d.max[0])/2),y:-li*LINE_H+yOff,lift:0};
+      row.push(m); x+=w+GAP; gi++;
+    }
+    rows.push({row,w:Math.max(0,x-GAP)}); maxW=Math.max(maxW,x-GAP);
+  });
+  rows.forEach(({row,w})=>row.forEach(m=>{m.position.set(m.userData.baseX-w/2,m.userData.y,0);group.add(m);meshes.push(m)}));
+  const nLines=parsed.lines.length;
+  group.position.y=(nLines-1)*LINE_H/2;
+  bounds={w:Math.max(maxW,REF_H),h:nLines*LINE_H-6,lineW:rows.map(r=>r.w)};
+  highlight();
+}
+let view="angle";
+function fit(v){
+  view=v||view;
+  const fov=camera.fov*Math.PI/180, size=Math.max(bounds.w/camera.aspect,bounds.h);
+  const dist=size/(2*Math.tan(fov/2))*1.25+20;
+  const dir = view==="top"? new THREE.Vector3(0,0.75,0.66) : view==="angle"? new THREE.Vector3(-0.45,0.28,0.85) : new THREE.Vector3(0,0.08,1);
+  controls.target.set(0,0,4); camera.position.copy(dir.normalize().multiplyScalar(dist).add(controls.target)); controls.update();
+}
+function animate(){
+  for(const m of meshes){
+    const t=m.userData.gi===cur?4:0; m.userData.lift+= (t-m.userData.lift)*0.2;
+    m.position.z=m.userData.lift;
+  }
+}
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(e){
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera); const hit=ray.intersectObjects(meshes)[0];
+  if(hit){cur=hit.object.userData.gi; renderUI(false);}
+}
+function highlight(){}
+
+/* ---------- UI ---------- */
+const txt=$("txt");
+function renderSizes(){
+  $("sizes").innerHTML=SIZES.map((s,i)=>`<button type="button" class="size" id="size${s.cm}" aria-pressed="${i===sizeIdx}" data-i="${i}"><b>${s.cm} cm</b><span>${won(s.price)}</span></button>`).join("");
+}
+$("sizes").addEventListener("click",e=>{const b=e.target.closest(".size"); if(!b) return; sizeIdx=+b.dataset.i; renderSizes(); renderUI(false);});
+function renderSwatches(){
+  $("swatches").innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" id="sw${i}" data-i="${i}" aria-pressed="${colors[cur]===i}"><i style="background:${h}"></i>${n}</button>`).join("");
+}
+$("swatches").addEventListener("click",e=>{
+  const b=e.target.closest(".sw"); if(!b) return; const i=+b.dataset.i; lastColor=i;
+  const p=parse(txt.value); if(!p.n) return;
+  colors[cur]=i; if(cur<p.n-1) cur++;
+  renderUI(true);
+});
+$("applyAll").addEventListener("click",()=>{const p=parse(txt.value); const c=colors[cur]??lastColor; for(let i=0;i<p.n;i++) colors[i]=c; renderUI(true);});
+$("gchips").addEventListener("click",e=>{const b=e.target.closest(".gchip[data-i]"); if(!b) return; cur=+b.dataset.i; renderUI(false);});
+document.querySelectorAll("[data-ins]").forEach(b=>b.addEventListener("click",()=>{
+  const s=txt.selectionStart??txt.value.length, e2=txt.selectionEnd??s;
+  txt.value=txt.value.slice(0,s)+b.dataset.ins+txt.value.slice(e2); txt.focus(); txt.selectionStart=txt.selectionEnd=s+1; onText();
+}));
+function lum(h){const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255}
+function onText(){
+  const p=parse(txt.value);
+  while(colors.length<p.n) colors.push(lastColor);
+  if(cur>=p.n) cur=Math.max(0,p.n-1);
+  renderUI(true);
+  if(glyphData && camera) fit(view);
+}
+txt.addEventListener("input",onText);
+
+function dims(p){
+  const k=SIZES[sizeIdx].cm*10/REF_H; // mm 배율
+  if(!glyphData) return "—";
+  const w=Math.max(0,...bounds.lineW)*k, h=bounds.h*k, d=Math.max(...Object.values(glyphData.idx).map(g=>g.max[2]-g.min[2]))*k;
+  const lines=p.lines.length;
+  return `가로 약 ${(w/10).toFixed(1)}cm` + (lines>1?` · ${lines}줄 배치 시 세로 약 ${(h/10).toFixed(1)}cm`:``) + ` · 두께 약 ${(d/10).toFixed(1)}cm`;
+}
+function renderUI(rebuild){
+  const p=parse(txt.value);
+  $("cnt").textContent=`${p.n} / ${MAX}자`;
+  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(p.n>=MAX?`최대 ${MAX}자까지예요`:"");
+  // glyph chips
+  let gi=0, html="";
+  p.lines.forEach((line,li)=>{
+    if(li>0) html+=`<span class="gchip br" aria-hidden="true">줄바꿈</span>`;
+    for(const k of line){ if(k===null) continue;
+      const [n,h]=COLORS[colors[gi]]; const fg=lum(h)>0.6?"#1C2230":"#FFFFFF";
+      html+=`<button type="button" class="gchip" data-i="${gi}" aria-pressed="${gi===cur}" style="background:${h};color:${fg}" aria-label="${gi+1}번째 글자 ${SHOW[k]||k}, ${n}">${SHOW[k]||k}</button>`; gi++; }
+  });
+  $("gchips").innerHTML=html||`<span class="note">문구를 먼저 입력해 주세요.</span>`;
+  renderSwatches();
+  $("curInfo").textContent=p.n?`${cur+1}번째 글자 선택됨 · 색을 누르면 다음 글자로 넘어가요`:"";
+  if(rebuild) build(p);
+  if(rebuild && glyphData && !fitted){fit("front");fitted=true;}
+  // summary
+  const s=SIZES[sizeIdx];
+  const textOut=p.lines.map(l=>l.map(k=>k===null?" ":(SHOW[k]||k)).join("").trim()).filter(Boolean).join(" / ");
+  $("sText").textContent=textOut||"—";
+  $("sSize").textContent=`${s.cm}cm (글자당 ${won(s.price)})`;
+  $("sQty").textContent=`${p.n}개`;
+  $("sTotal").textContent=won(p.n*s.price);
+  $("hudSize").textContent=p.n?`글자 세로 ${s.cm}cm`:"—";
+  // order text
+  let k2=0; const per=[];
+  p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${SHOW[k]||k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
+  $("copyText").value=p.n?[`[버블레터 주문]`,`문구: ${textOut}`,`사이즈: ${s.cm}cm (글자 세로 기준)`,`수량: ${p.n}개 × ${won(s.price)} = ${won(p.n*s.price)}`,`글자별 색상:`,...per].join("\n"):"";
+}
+let fitted=false;
+$("copy").addEventListener("click",()=>{
+  const t=$("copyText").value; if(!t) return;
+  const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
+  const fb=()=>{$("copyText").focus();$("copyText").select();$("toast").textContent="선택된 내용을 복사해 주세요"};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+});
+$("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
+
+renderSizes(); renderUI(false);
+try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
+Promise.all([fetch("glyphs.json").then(r=>r.json()),fetch("glyphs.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
+  .then(([idx,bin])=>{glyphData={idx,bin}; $("loading").hidden=true; renderUI(true); fit("angle");})
+  .catch(()=>{$("loading").textContent="3D 모델을 불러오지 못했어요. 새로고침해 주세요.";});
+</script>
+
+</body>
+</html>
