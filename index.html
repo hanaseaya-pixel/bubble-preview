@@ -84,10 +84,11 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 /* 쇼핑몰 팝업이 넓을 때(PC): 왼쪽 미리보기 고정, 오른쪽 입력 칸만 스크롤 */
 @media (min-width:480px){
   .embed .wrap{padding-block:8px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-  .embed .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;height:calc(100vh - 16px);align-items:stretch}
+  .embed .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+  .embed .stage-col{will-change:transform}
   .embed .stage{aspect-ratio:1/1}
   .embed .stage .hud{font-size:11px}
-  .embed .steps{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;gap:10px}
+  .embed .steps{gap:10px}
   .embed .step{padding:14px}
   .embed .sizes{gap:6px}
   .embed .size{padding:8px}
@@ -176,13 +177,25 @@ const EMBED = /[?&]embed/.test(location.search);
 if(EMBED){
   document.documentElement.classList.add("embed");
   document.documentElement.setAttribute("data-theme","light");
-  const WIDE_H = 640; // 넓은 팝업에서는 높이 고정, 오른쪽만 스크롤
   const send=()=>{try{
     const w=document.querySelector(".wrap");
-    const h = window.innerWidth>=480 ? WIDE_H : Math.ceil(w?w.getBoundingClientRect().height:document.body.scrollHeight);
-    parent.postMessage({bubblePreviewHeight:h},"*");
+    parent.postMessage({bubblePreviewHeight:Math.ceil(w?w.getBoundingClientRect().height:document.body.scrollHeight)},"*");
   }catch(e){}};
   new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); window.addEventListener("resize",send);
+  // 넓은 팝업(PC): 쇼핑몰 쪽 스크롤 위치를 받아 왼쪽 미리보기를 화면에 붙여 둠
+  let scrollTop=0, raf=0;
+  const follow=()=>{raf=0;
+    const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); if(!col||!grid) return;
+    if(window.innerWidth<480){col.style.transform="";return;}
+    const max=Math.max(0,grid.offsetHeight-col.offsetHeight);
+    const y=Math.min(max,Math.max(0,scrollTop-grid.offsetTop+8));
+    col.style.transform=y?`translateY(${y}px)`:"";
+  };
+  window.addEventListener("message",e=>{
+    const d=e.data; if(!d||typeof d.bubbleScroll!=="number") return;
+    scrollTop=d.bubbleScroll; if(!raf) raf=requestAnimationFrame(follow);
+  });
+  window.addEventListener("resize",()=>{if(!raf) raf=requestAnimationFrame(follow)});
 }
 /* ===== 가게에서 바꾸는 설정 ===== */
 const SIZES = [
