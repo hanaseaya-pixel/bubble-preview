@@ -114,7 +114,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
       <line x1="494" y1="172" x2="506" y2="172" stroke="#6A6E66" stroke-width="1.5"/>
       <text x="514" y="122" font-family="Noto Sans KR, sans-serif" font-size="15" fill="#22241F">높이</text>
       <text x="514" y="142" font-family="Noto Sans KR, sans-serif" font-size="15" fill="#22241F">약 11cm</text>
-      <text x="152" y="50" font-family="Noto Sans KR, sans-serif" font-size="13" fill="#6A6E66">MERRY 가로 약 16.7cm</text>
+      <text x="152" y="50" font-family="Noto Sans KR, sans-serif" font-size="13" fill="#6A6E66">MERRY 가로 약 13.9cm · 세로 3cm</text>
     </svg>
     <div class="tbl-wrap">
       <table>
@@ -124,9 +124,9 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
           <tr><td>하이픈 ( - )</td><td class="n">63.4</td><td class="n">33.7</td><td class="n">23.6</td></tr>
           <tr><td>M</td><td class="n">115.8</td><td class="n">114.4</td><td class="n">30.3</td></tr>
           <tr><td>트리 A</td><td class="n">95.6</td><td class="n">103.6</td><td class="n">25.0</td></tr>
-          <tr><td>별 ★</td><td class="n">37.8</td><td class="n">36.3</td><td class="n">13.1</td></tr>
+          <tr><td>별 ★</td><td class="n">37.5</td><td class="n">36.0</td><td class="n">13.0</td></tr>
           <tr><td>S</td><td class="n">90.1</td><td class="n">113.5</td><td class="n">26.6</td></tr>
-          <tr class="total-row"><td>MERRY (5글자 나란히)</td><td class="n">166.5</td><td class="n">36.0</td><td class="n">12.0</td></tr>
+          <tr class="total-row"><td>MERRY (5글자 나란히)</td><td class="n">약 138.7</td><td class="n">30.0</td><td class="n">약 10.0</td></tr>
         </tbody>
       </table>
     </div>
@@ -227,6 +227,10 @@ Promise.all([fetch("set.json").then(r=>r.json()),fetch("set.b64.txt").then(r=>r.
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(d.color).convertSRGBToLinear(),roughness:0.8,metalness:0}));
     m.castShadow=true; m.receiveShadow=true; group.add(m);
   }
+  // MERRY 실제 세로 30mm에 맞추기 (모델은 36mm 기준) — 왼쪽 아래 모서리 기준으로 축소
+  const merry=group.children.slice(0,5), mb=new THREE.Box3(); merry.forEach(m=>mb.expandByObject(m));
+  const ms=30/(mb.max.y-mb.min.y);
+  merry.forEach(m=>{m.geometry.translate(-mb.min.x,-mb.min.y,-mb.min.z);m.geometry.scale(ms,ms,ms);m.geometry.translate(mb.min.x,mb.min.y,mb.min.z);});
   box=new THREE.Box3().setFromObject(group);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:0.1}));
   ground.position.z=box.min.z-0.5; ground.receiveShadow=true; scene.add(ground);
