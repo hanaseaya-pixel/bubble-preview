@@ -108,8 +108,8 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
       <section class="step">
         <h2><span class="n">01</span>문구 입력</h2>
         <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 공백 · 줄바꿈 · ♥ · ★ · ! · -</label>
-        <textarea id="txt" rows="2" spellcheck="false" autocomplete="off">MERRY
-X-MAS</textarea>
+        <textarea id="txt" rows="2" spellcheck="false" autocomplete="off">YEON
+ATELIER</textarea>
         <div class="hint"><span id="cnt">0 / 30자</span><span id="bad" class="bad"></span></div>
         <div class="ins">
           <button class="btn" type="button" data-ins="♥">♥ 하트</button>
@@ -192,8 +192,8 @@ const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
 
 let sizeIdx = 1, cur = 0, colors = [];
-// 첫 화면 예시: MERRY X-MAS
-const sample = ["노란색","노란색","노란색","노란색","노란색","메이플 레드","흰색","메이플 레드","소나무 녹색","메이플 레드"].map(ci);
+// 첫 화면 예시: YEON / ATELIER (파스텔 5색 반복)
+const sample = ["코랄 핑크","연노랑","민트 그린","아이스 블루","라일락 퍼플","코랄 핑크","연노랑","민트 그린","아이스 블루","라일락 퍼플","코랄 핑크"].map(ci);
 colors = sample.slice();
 let lastColor = 0;
 
