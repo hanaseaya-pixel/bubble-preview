@@ -22,6 +22,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 .wrap{max-width:980px;margin:0 auto;padding-block:20px 120px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0;text-wrap:balance}
 .lead{margin:4px 0 0;color:var(--muted)}
+.real{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.real img{display:block;width:100%;max-width:520px;height:auto;max-height:560px;object-fit:cover;object-position:center 30%;border-radius:18px}
+.real figcaption{font-size:12.5px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--panel)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding-block:8px;z-index:3}
@@ -61,6 +64,7 @@ section h2 small{font-family:var(--body);font-size:13px;color:var(--muted)}
     <h1>참 비즈 골라 담기</h1>
     <p class="lead">키링, 가방고리, 폰줄에 끼우는 3D 프린팅 참 비즈예요. 갖고 싶은 디자인을 골라 개수를 정해 주세요.</p>
   </div>
+  <figure class="real"><img src="keyrings.jpg" width="901" height="1600" alt="참 비즈와 알파벳 비즈로 만든 이름 키링들. 판다, 인어, 강아지, 토끼, 구름, 꽃 참이 보여요."><figcaption>실물 사진 · 판다, 인어, 토끼, 구름, 꽃 참을 이름 키링에 꿰었어요</figcaption></figure>
   <div class="chips"><span class="chip">개당 1,000원</span><span class="chip">색상은 사진 그대로</span><span class="chip">무광 PLA · 3D 프린팅</span><span class="chip">알파벳 비즈와 함께 꿰기 좋아요</span></div>
   <nav class="tabs" id="tabs" aria-label="테마"></nav>
   <div id="list"></div>
