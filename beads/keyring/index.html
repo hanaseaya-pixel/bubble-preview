@@ -198,7 +198,7 @@ const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
 let cur=0; const face=ci("흰색"); let lastColor=ci("라일락 퍼플");
 const CHARM_PRICE=1000;
-const CHARMS=[["flower","보라 꽃"],["redflower","빨간 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["heart","하트"],["star","별"],["butterfly","나비"],["bee","꿀벌"],["cat","고양이"],["ladybug","무당벌레"],["ribbon","리본"],["sun","해님"],["rocket","로켓"],["matcha","말차 거품기"],["coffee","커피"],["cupcake","컵케이크"],["burger","햄버거"],["candy","사탕"],["macaron","마카롱"],["ninja","닌자"],["clownfish","흰동가리"],["crab","게"],["dolphin","돌고래"],["jellyfish","해파리"],["narwhal","일각고래"],["octopus","문어"],["pufferfish","복어"],["seal","물범"],["starfish","불가사리"],["turtle","거북이"],["whale","고래"]];
+const CHARMS=[["flower","보라 꽃"],["redflower","빨간 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["heart","하트"],["star","별"],["butterfly","나비"],["bee","꿀벌"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
 const cname=id=>(CHARMS.find(c=>c[0]===id)||[0,id])[1];
 let front=["flower","panda"], back=["flower"];
 $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<div class="ccard"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><div class="add"><button type="button" data-id="${id}" data-pos="f" aria-label="${n} 이름 앞에 달기">앞에 +</button><button type="button" data-id="${id}" data-pos="b" aria-label="${n} 이름 뒤에 달기">뒤에 +</button></div></div>`).join("");
@@ -346,7 +346,7 @@ renderUI(false);
 try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
 Promise.all([fetch("letters.json").then(r=>r.json()),fetch("letters.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
   .then(([idx,bin])=>{data={idx,bin}; $("loading").hidden=true; renderUI(true);
-    return Promise.all([fetch("charms.json?v=4").then(r=>r.json()),fetch("charms.b64.txt?v=4").then(r=>r.text())]).then(([ci2,b64])=>{const b=atob(b64.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);cdata={idx:ci2,bin:u.buffer}; renderUI(true); fit(view);});})
+    return Promise.all([fetch("charms.json?v=5").then(r=>r.json()),fetch("charms.b64.txt?v=5").then(r=>r.text())]).then(([ci2,b64])=>{const b=atob(b64.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);cdata={idx:ci2,bin:u.buffer}; renderUI(true); fit(view);});})
   .catch(()=>{$("loading").textContent="3D 모델을 불러오지 못했어요. 새로고침해 주세요.";});
 </script>
 </body>
