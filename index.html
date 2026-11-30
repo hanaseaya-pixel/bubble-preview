@@ -115,7 +115,7 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
         <button class="btn" type="button" id="vAngle">비스듬히</button>
         <button class="btn" type="button" id="vTop">위에서</button>
       </div>
-      <p class="note">모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
+      <p class="note"><b>보송보송한 퍼지 질감</b>으로 출력해요. 표면 전체에 오돌토돌한 결이 있어요.<br>모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
     </div>
 
     <div class="steps">
@@ -244,6 +244,26 @@ function parse(raw){
 /* ---------- 3D ---------- */
 const stage=$("stage");
 let renderer,scene,camera,controls,glyphData=null,group,meshes=[],geoCache={};
+// 퍼지 스킨(보송보송한 결): 표면 노멀을 3D 노이즈로 흔들어 오돌토돌한 질감을 냄 (단위 mm)
+const FZ={freq:{value:2.9}}; // 실제 출력 크기에 맞춘 결 간격 (모델 1단위=원본 mm)
+function setFuzzScale(){ FZ.freq.value = 0.85*(SIZES[sizeIdx].cm*10)/REF_H; }
+function fuzzyOnCompile(sh){
+  sh.uniforms.fzFreq=FZ.freq;
+  sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vFzPos;")
+    .replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvFzPos=(modelMatrix*vec4(transformed,1.0)).xyz;");
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vFzPos; uniform float fzFreq;
+float fzH(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float fzN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(fzH(i),fzH(i+vec3(1,0,0)),f.x),mix(fzH(i+vec3(0,1,0)),fzH(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(fzH(i+vec3(0,0,1)),fzH(i+vec3(1,0,1)),f.x),mix(fzH(i+vec3(0,1,1)),fzH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fzF(vec3 p){return fzN(p)*0.55+fzN(p*2.03)*0.3+fzN(p*4.1)*0.15;}`)
+    .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+{ vec3 p=vFzPos*fzFreq; float e=0.12; float n0=fzF(p);
+  vec3 gw=vec3(fzF(p+vec3(e,0,0))-n0,fzF(p+vec3(0,e,0))-n0,fzF(p+vec3(0,0,e))-n0)/e;
+  vec3 gv=mat3(viewMatrix)*gw; gv-=dot(gv,normal)*normal;
+  normal=normalize(normal-0.55*gv); }`);
+}
 function initThree(){
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -293,7 +313,8 @@ function build(parsed){
     for(const k of line){
       if(k===null){x+=REF_H*0.45; continue;}
       const d=glyphData.idx[k], w=d.max[0]-d.min[0], h=d.max[1]-d.min[1];
-      const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(COLORS[colors[gi]??0][1]).convertSRGBToLinear(),roughness:0.82,metalness:0});
+      const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(COLORS[colors[gi]??0][1]).convertSRGBToLinear(),roughness:0.9,metalness:0});
+      mat.onBeforeCompile=fuzzyOnCompile;
       const m=new THREE.Mesh(geo(k),mat); m.castShadow=true;
       // 기호는 글자 세로 중앙에 맞춤
       const yOff = k.length>1 ? -(d.min[1]+d.max[1])/2 : -d.min[1]-REF_H/2;
@@ -337,7 +358,7 @@ const txt=$("txt");
 function renderSizes(){
   $("sizes").innerHTML=SIZES.map((s,i)=>`<button type="button" class="size" id="size${s.cm}" aria-pressed="${i===sizeIdx}" data-i="${i}"><b>${s.cm} cm</b><span>${won(s.price)}</span></button>`).join("");
 }
-$("sizes").addEventListener("click",e=>{const b=e.target.closest(".size"); if(!b) return; sizeIdx=+b.dataset.i; renderSizes(); renderUI(false);});
+$("sizes").addEventListener("click",e=>{const b=e.target.closest(".size"); if(!b) return; sizeIdx=+b.dataset.i; renderSizes(); setFuzzScale(); renderUI(false);});
 function renderSwatches(){
   $("swatches").innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" id="sw${i}" data-i="${i}" aria-pressed="${colors[cur]===i}"><i style="background:${h}"></i>${n}</button>`).join("");
 }
@@ -409,7 +430,7 @@ $("copy").addEventListener("click",()=>{
 });
 $("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
 
-renderSizes(); renderUI(false);
+renderSizes(); setFuzzScale(); renderUI(false);
 try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
 Promise.all([fetch("glyphs.json").then(r=>r.json()),fetch("glyphs.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
   .then(([idx,bin])=>{glyphData={idx,bin}; $("loading").hidden=true; renderUI(true); fit("angle");})
