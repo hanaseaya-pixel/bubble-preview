@@ -59,6 +59,14 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 .ccard .add{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .ccard .add button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 0;cursor:pointer}
 .ccard .add button:hover{border-color:var(--accent);color:var(--accent)}
+.flower-box{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.flower-head{display:flex;align-items:center;gap:10px}
+.flower-head b{display:block;font-size:14px}
+.flower-ico svg,.strip .fl svg{display:block}
+.fl-add{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fl-add button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 0;cursor:pointer}
+.fl-add button:hover{border-color:var(--accent);color:var(--accent)}
+.strip .fl{width:40px;height:40px;border-radius:50%;border:none;padding:0;cursor:pointer;background:#fff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
 .strip-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}
 .strip .c{width:40px;height:40px;border-radius:50%;overflow:hidden;border:none;padding:0;cursor:pointer;background:#fff;box-shadow:0 0 0 1px var(--line)}
@@ -131,6 +139,11 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
         <h2><span class="n">02</span>참 비즈 고르기</h2>
         <p class="note" style="margin:-6px 0 10px">개당 1,000원 · 색상은 사진 그대로 · 이름 앞이나 뒤에 달 수 있어요</p>
         <div class="cgrid" id="cgrid"></div>
+        <div class="flower-box">
+          <div class="flower-head"><span class="flower-ico" id="flIco" aria-hidden="true"></span><div><b>꽃 비즈</b><span class="note">색상을 골라 달 수 있어요 · 개당 1,000원</span></div></div>
+          <div class="swatches" id="flSw" role="group" aria-label="꽃 비즈 색"></div>
+          <div class="add fl-add"><button type="button" id="flFront">앞에 +</button><button type="button" id="flBack">뒤에 +</button></div>
+        </div>
       </section>
 
       <section class="step">
@@ -198,10 +211,19 @@ const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
 let cur=0; const face=ci("흰색"); let lastColor=ci("라일락 퍼플");
 const CHARM_PRICE=1000;
-const CHARMS=[["flower","보라 꽃"],["redflower","빨간 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["heart","하트"],["star","별"],["butterfly","나비"],["bee","꿀벌"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
-const cname=id=>(CHARMS.find(c=>c[0]===id)||[0,id])[1];
-let front=["flower","panda"], back=["flower"];
+const CHARMS=[["flower","보라 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["star","별"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
+const isFl=id=>id.startsWith("fl:"); const flColor=id=>+id.slice(3);
+const cname=id=>isFl(id)?`꽃 (${COLORS[flColor(id)][0]})`:(CHARMS.find(c=>c[0]===id)||[0,id])[1];
+const flowerSVG=(hex,size)=>`<svg width="${size}" height="${size}" viewBox="-12 -12 24 24">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos((a-90)*Math.PI/180)*5.6).toFixed(2)}" cy="${(Math.sin((a-90)*Math.PI/180)*5.6).toFixed(2)}" r="5" fill="${hex}"/>`).join("")}<circle r="4.6" fill="${hex}"/><circle r="2.2" fill="#fff" stroke="rgba(0,0,0,.15)" stroke-width=".5"/></svg>`;
+let flowerColor=ci("코랄 핑크");
+function renderFlower(){ $("flIco").innerHTML=flowerSVG(COLORS[flowerColor][1],38);
+  $("flSw").innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" data-i="${i}" aria-pressed="${flowerColor===i}"><i style="background:${h}"></i>${n}</button>`).join(""); }
+let front=["fl:"+ci("코랄 핑크"),"panda"], back=["fl:"+ci("라일락 퍼플")];
 $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<div class="ccard"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><div class="add"><button type="button" data-id="${id}" data-pos="f" aria-label="${n} 이름 앞에 달기">앞에 +</button><button type="button" data-id="${id}" data-pos="b" aria-label="${n} 이름 뒤에 달기">뒤에 +</button></div></div>`).join("");
+$("flSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flowerColor=+b.dataset.i; renderFlower();});
+$("flFront").addEventListener("click",()=>{front.push("fl:"+flowerColor); renderUI(true); fit(view);});
+$("flBack").addEventListener("click",()=>{back.push("fl:"+flowerColor); renderUI(true); fit(view);});
+renderFlower();
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-id]"); if(!b) return; (b.dataset.pos==="f"?front:back).push(b.dataset.id); renderUI(true); fit(view);});
 $("strip").addEventListener("click",e=>{const b=e.target.closest(".c"); if(!b) return; (b.dataset.pos==="f"?front:back).splice(+b.dataset.i,1); renderUI(true); fit(view);});
 let colors=["연노랑","라일락 퍼플","아이스 블루","민트 그린","코랄 핑크"].map(ci);
@@ -271,8 +293,8 @@ function build(p){
     const seq=[...(li===0?front.map(id=>({c:id})):[]),...line,...(li===p.lines.length-1?back.map(id=>({c:id})):[])];
     for(const k of seq){
       if(k===null){x+=REF_H*0.5; continue;}
-      if(typeof k==="object"){ const cd=cdata&&cdata.idx[k.c]; if(!cd) continue; const w=cd.size[0]; const g=new THREE.Group();
-        for(const part of cd.parts){ const m=new THREE.Mesh(cgeo(k.c,part),cmat(part.color)); m.castShadow=true; g.add(m); }
+      if(typeof k==="object"){ const fl=isFl(k.c); const cd=cdata&&cdata.idx[fl?"redflower":k.c]; if(!cd) continue; const w=cd.size[0]; const g=new THREE.Group();
+        for(const part of cd.parts){ const m=new THREE.Mesh(cgeo(fl?"redflower":k.c,part),cmat(fl?COLORS[flColor(k.c)][1]:part.color)); m.castShadow=true; g.add(m); }
         g.userData={gi:-1,cx:x+w/2,y:-li*LH,lift:0}; row.push(g); x+=w+GAP; continue; }
       const d=data.idx[k]; if(!d) continue; const w=d.size[0];
       const g=new THREE.Group();
@@ -322,7 +344,7 @@ function renderUI(rebuild){
   });
   $("gchips").innerHTML=html||`<span class="note">문구를 먼저 입력해 주세요.</span>`;
   $("swatches").innerHTML=swHTML(colors[cur],"sw");
-  { let k=0; const chip=(arr,pos)=>arr.map((id,i)=>`<button type="button" class="c" data-pos="${pos}" data-i="${i}" title="${cname(id)} 빼기" aria-label="${cname(id)} 빼기"><img src="img/${id}.png?v=4" alt=""></button>`).join("");
+  { let k=0; const chip=(arr,pos)=>arr.map((id,i)=>isFl(id)?`<button type="button" class="c fl" data-pos="${pos}" data-i="${i}" title="${cname(id)} 빼기" aria-label="${cname(id)} 빼기">${flowerSVG(COLORS[flColor(id)][1],32)}</button>`:`<button type="button" class="c" data-pos="${pos}" data-i="${i}" title="${cname(id)} 빼기" aria-label="${cname(id)} 빼기"><img src="img/${id}.png?v=4" alt=""></button>`).join("");
     const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
     $("strip").innerHTML=chip(front,"f")+letters+chip(back,"b"); }
   $("curInfo").textContent=p.n?`${cur+1}번째 글자 선택됨 · 색을 누르면 다음 글자로 넘어가요`:"";
@@ -346,7 +368,7 @@ renderUI(false);
 try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
 Promise.all([fetch("letters.json").then(r=>r.json()),fetch("letters.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
   .then(([idx,bin])=>{data={idx,bin}; $("loading").hidden=true; renderUI(true);
-    return Promise.all([fetch("charms.json?v=5").then(r=>r.json()),fetch("charms.b64.txt?v=5").then(r=>r.text())]).then(([ci2,b64])=>{const b=atob(b64.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);cdata={idx:ci2,bin:u.buffer}; renderUI(true); fit(view);});})
+    return Promise.all([fetch("charms.json?v=6").then(r=>r.json()),fetch("charms.b64.txt?v=6").then(r=>r.text())]).then(([ci2,b64])=>{const b=atob(b64.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);cdata={idx:ci2,bin:u.buffer}; renderUI(true); fit(view);});})
   .catch(()=>{$("loading").textContent="3D 모델을 불러오지 못했어요. 새로고침해 주세요.";});
 </script>
 </body>
