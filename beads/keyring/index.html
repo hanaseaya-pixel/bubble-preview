@@ -140,7 +140,7 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
         <p class="note" style="margin:-6px 0 10px">개당 1,000원 · 색상은 사진 그대로 · 이름 앞이나 뒤에 달 수 있어요</p>
         <div class="cgrid" id="cgrid"></div>
         <div class="flower-box">
-          <div class="flower-head"><span class="flower-ico" id="flIco" aria-hidden="true"></span><div><b>꽃 비즈</b><span class="note">색상을 골라 달 수 있어요 · 개당 1,000원</span></div></div>
+          <div class="flower-head"><span class="flower-ico" id="flIco" aria-hidden="true"></span><div><b>꽃 비즈</b><span class="note">색상을 골라 달 수 있어요 · 개당 400원 (글자와 같아요)</span></div></div>
           <div class="swatches" id="flSw" role="group" aria-label="꽃 비즈 색"></div>
           <div class="add fl-add"><button type="button" id="flFront">앞에 +</button><button type="button" id="flBack">뒤에 +</button></div>
         </div>
@@ -210,7 +210,7 @@ const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
 let cur=0; const face=ci("흰색"); let lastColor=ci("라일락 퍼플");
-const CHARM_PRICE=1000;
+const CHARM_PRICE=1000; const FLOWER_PRICE=400;
 const CHARMS=[["flower","보라 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["star","별"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
 const isFl=id=>id.startsWith("fl:"); const flColor=id=>+id.slice(3);
 const cname=id=>isFl(id)?`꽃 (${COLORS[flColor(id)][0]})`:(CHARMS.find(c=>c[0]===id)||[0,id])[1];
@@ -351,13 +351,13 @@ function renderUI(rebuild){
   if(rebuild) build(p);
   if(rebuild && data && !fitted){fit("angle");fitted=true;}
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
-  const nc=front.length+back.length, total=p.n*PRICE+nc*CHARM_PRICE;
+  const all=[...front,...back], nf=all.filter(isFl).length, nc=all.length-nf, total=p.n*PRICE+nc*CHARM_PRICE+nf*FLOWER_PRICE;
   $("sText").textContent=textOut||"—"; $("sQty").textContent=`${p.n}개 (글자당 ${won(PRICE)})`;
-  $("sCharm").textContent=nc?`${nc}개 (개당 ${won(CHARM_PRICE)})`:"없음"; $("sTotal").textContent=won(total);
-  $("hud").textContent=p.n?`${p.n}글자 · 참 ${nc}개`:"—";
+  $("sCharm").textContent=[nc?`참 ${nc}개 × ${won(CHARM_PRICE)}`:"",nf?`꽃 ${nf}개 × ${won(FLOWER_PRICE)}`:""].filter(Boolean).join(" · ")||"없음"; $("sTotal").textContent=won(total);
+  $("hud").textContent=p.n?`${p.n}글자 · 참 ${nc+nf}개`:"—";
   let k2=0; const per=[]; p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  $("copyText").value=(p.n||nc)?["[이름 키링 주문]",`구성 순서: ${order}`,`알파벳: ${p.n}개 × ${won(PRICE)} = ${won(p.n*PRICE)} (앞면 흰색)`,"글자별 테두리 색:",...per,`참 비즈: ${nc}개 × ${won(CHARM_PRICE)} = ${won(nc*CHARM_PRICE)}`,`합계: ${won(total)}`].join("\n"):"";
+  $("copyText").value=(p.n||nc||nf)?["[이름 키링 주문]",`구성 순서: ${order}`,`알파벳: ${p.n}개 × ${won(PRICE)} = ${won(p.n*PRICE)} (앞면 흰색)`,"글자별 테두리 색:",...per,...(nc?[`참 비즈: ${nc}개 × ${won(CHARM_PRICE)} = ${won(nc*CHARM_PRICE)}`]:[]),...(nf?[`꽃 비즈: ${nf}개 × ${won(FLOWER_PRICE)} = ${won(nf*FLOWER_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
