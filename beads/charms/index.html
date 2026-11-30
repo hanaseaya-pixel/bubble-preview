@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>참 비즈 골라 담기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: title, theme tabs, card grid of charms with +/- counters, sticky order bar at the bottom */
+:root{
+  --bg:#F7F4F0; --panel:#FFFFFF; --ink:#2A2622; --muted:#736B63; --line:#E8E2DA;
+  --accent:#E0607E; --accent-ink:#FFFFFF; --tile:#F1ECE6; --sea:#3D9BD1;
+  --display:"Jua","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 120px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0;text-wrap:balance}
+.lead{margin:4px 0 0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--panel)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding-block:8px;z-index:3}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab:focus-visible,.qbtn:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section h2{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 10px;display:flex;align-items:baseline;gap:8px}
+section h2 small{font-family:var(--body);font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:var(--tile)}
+.card b{font-size:14px;line-height:1.3}
+.qty{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.qbtn{font:inherit;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.qbtn.plus{background:var(--accent);border-color:var(--accent);color:#fff}
+.qty output{font-variant-numeric:tabular-nums;font-weight:700;min-width:1.5em;text-align:center}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);z-index:5;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.bar .in{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar .sum{font-size:14px;color:var(--muted)}
+.bar .sum b{font-family:var(--display);font-weight:400;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:6px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.order{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.order textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:140px}
+.toast{font-size:13px;color:var(--accent);font-weight:700}
+/* inside the shop iframe the page grows to its full height, so the bar stays in the page flow */
+.embed .bar{position:static;border:1px solid var(--line);border-radius:16px;margin:0 14px 16px}
+.embed .wrap{padding-block:8px 12px}
+.embed .tabs{position:static}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>참 비즈 골라 담기</h1>
+    <p class="lead">키링, 가방고리, 폰줄에 끼우는 3D 프린팅 참 비즈예요. 갖고 싶은 디자인을 골라 개수를 정해 주세요.</p>
+  </div>
+  <div class="chips"><span class="chip">개당 1,000원</span><span class="chip">색상은 사진 그대로</span><span class="chip">무광 PLA · 3D 프린팅</span><span class="chip">알파벳 비즈와 함께 꿰기 좋아요</span></div>
+  <nav class="tabs" id="tabs" aria-label="테마"></nav>
+  <div id="list"></div>
+  <div class="order" id="orderBox">
+    <b>주문 내용</b>
+    <textarea id="copyText" readonly aria-label="주문 내용"></textarea>
+    <p class="note">아래 「주문 내용 복사」를 누른 뒤 주문서의 배송메모나 요청사항에 붙여넣어 주세요. 배송비는 별도예요.</p>
+    <p class="note">사진은 출력 모델 미리보기예요. 실제 색감은 화면과 조금 다를 수 있어요.</p>
+  </div>
+</div>
+<div class="bar"><div class="in">
+  <span class="sum" id="sum">선택한 참 0개<b>0원</b></span>
+  <span><button class="btn" type="button" id="reset">비우기</button> <button class="btn primary" type="button" id="copy">주문 내용 복사</button> <span class="toast" id="toast" role="status"></span></span>
+</div></div>
+<script>
+/* ===== 가게에서 바꾸는 설정 ===== */
+const PRICE = 1000;
+const THEMES = [
+  {id:"food", name:"간식 · 귀요미", items:[["ladybug","무당벌레"],["cat","고양이"],["sun","해님"],["coffee","커피"],["cupcake","컵케이크"],["burger","햄버거"],["candy","사탕"],["ribbon","리본"],["macaron","마카롱"],["ninja","닌자"]]},
+  {id:"friends", name:"동물 · 꽃", items:[["flower","보라 꽃"],["butterfly","나비"],["cloud","구름"],["panda","판다"],["bee","꿀벌"],["heart","하트"],["star","별"],["rocket","로켓"],["bunny","토끼"],["matcha","말차 거품기"]]},
+  {id:"sea", name:"바닷속 친구들", items:[["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["clownfish","흰동가리"],["crab","게"],["dolphin","돌고래"],["jellyfish","해파리"],["narwhal","일각고래"],["octopus","문어"],["pufferfish","복어"],["seal","물범"],["starfish","불가사리"],["turtle","거북이"],["whale","고래"]]},
+  {id:"basic", name:"꽃 비즈", items:[["redflower","빨간 꽃"]]},
+];
+/* ============================== */
+const EMBED=/[?&]embed/.test(location.search);
+if(EMBED){document.documentElement.classList.add("embed");
+  const send=()=>{try{parent.postMessage({bubblePreviewHeight:Math.ceil(document.documentElement.scrollHeight)},"*")}catch(e){}};
+  new ResizeObserver(send).observe(document.body); addEventListener("load",send);}
+const $=id=>document.getElementById(id); const won=n=>n.toLocaleString("ko-KR")+"원";
+const qty={}; let theme="all";
+function render(){
+  $("tabs").innerHTML=[["all","전체"],...THEMES.map(t=>[t.id,t.name])].map(([id,n])=>`<button type="button" class="tab" data-t="${id}" aria-pressed="${theme===id}">${n}</button>`).join("");
+  $("list").innerHTML=THEMES.filter(t=>theme==="all"||t.id===theme).map(t=>`<section><h2>${t.name}<small>${t.items.length}종</small></h2><div class="grid">`+
+    t.items.map(([id,n])=>`<div class="card${qty[id]?" on":""}"><img src="img/${id}.png" alt="${n} 참 비즈" width="320" height="320"><b>${n}</b>
+      <div class="qty"><button type="button" class="qbtn" data-id="${id}" data-d="-1" aria-label="${n} 빼기">−</button><output aria-live="polite">${qty[id]||0}</output><button type="button" class="qbtn plus" data-id="${id}" data-d="1" aria-label="${n} 담기">+</button></div></div>`).join("")+`</div></section>`).join("");
+  summary();
+}
+function summary(){
+  const lines=[]; let n=0;
+  for(const t of THEMES) for(const [id,name] of t.items) if(qty[id]){ lines.push(`- ${name} × ${qty[id]}`); n+=qty[id]; }
+  $("sum").innerHTML=`선택한 참 ${n}개<b>${won(n*PRICE)}</b>`;
+  $("copyText").value=n?["[참 비즈 주문]",...lines,`합계: ${n}개 × ${won(PRICE)} = ${won(n*PRICE)}`].join("\n"):"아직 고른 참이 없어요.";
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab"); if(!b) return; theme=b.dataset.t; render();});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".qbtn"); if(!b) return; const id=b.dataset.id; qty[id]=Math.max(0,Math.min(99,(qty[id]||0)+ +b.dataset.d)); if(!qty[id]) delete qty[id];
+  const card=b.closest(".card"); card.querySelector("output").textContent=qty[id]||0; card.classList.toggle("on",!!qty[id]); summary();});
+$("reset").addEventListener("click",()=>{for(const k in qty) delete qty[k]; render();});
+$("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!Object.keys(qty).length){$("toast").textContent="먼저 참을 골라 주세요";return;}
+  const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
+  const fb=()=>{$("copyText").focus();$("copyText").select();$("toast").textContent="선택된 내용을 복사해 주세요"};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}});
+// 첫 화면 예시: 몇 개 담아 둔 상태
+Object.assign(qty,{panda:1,mermaid_pink:1,flower:2});
+render();
+</script>
+</body>
+</html>
