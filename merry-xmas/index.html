@@ -28,6 +28,9 @@ h2{font-size:clamp(22px,5vw,28px)}
 p{margin:0}
 .hero{display:flex;flex-direction:column;gap:14px;text-align:center}
 .lead{color:var(--muted)}
+.real{margin:0;display:flex;flex-direction:column;gap:6px}
+.real img{display:block;width:100%;height:auto;border-radius:20px}
+.real figcaption{font-size:12.5px;color:var(--muted)}
 .stage{position:relative;background:var(--stage);border-radius:20px;aspect-ratio:5/4;max-width:100%;overflow:hidden;touch-action:none}
 .stage canvas{display:block;width:100%;height:100%;cursor:grab}
 .stage .tag{position:absolute;left:12px;top:10px;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.8);padding:2px 10px;border-radius:999px}
@@ -85,8 +88,9 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
     <p class="eyebrow">Yeon Atelier · Christmas Edition</p>
     <h1><span class="y">MERRY</span><br><span class="r">X</span>-<span class="r">M</span><span class="g">A</span><span class="r">S</span> 버블레터 세트</h1>
     <p class="lead">말랑하게 부푼 버블 글씨로 만든 크리스마스 오브제.<br>A는 별을 단 크리스마스 트리예요.</p>
+    <figure class="real"><img src="real.jpg" width="1600" height="901" alt="빨간 깅엄 체크 천 위에 놓인 실물 MERRY X-MAS 세트. 노란 MERRY, 빨간 X·M·S, 흰 하이픈, 골드 별을 단 청록 트리 A. 퍼지 질감의 오돌토돌한 표면."><figcaption>실물 사진 · 뒤쪽 작은 트리 두 개는 촬영 소품이라 구성에 포함되지 않아요</figcaption></figure>
     <div class="stage" id="stage">
-      <span class="tag">3D 미리보기</span>
+      <span class="tag">3D로 돌려보기</span>
       <div class="loading" id="loading">3D 모델 불러오는 중…</div>
       <span class="hint">드래그로 돌려보기</span>
     </div>
@@ -95,7 +99,6 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
     <p class="price-sub">세트 구성 그대로 · 색상 고정</p>
     <div class="deadline"><b>크리스마스 시즌 주문 마감 · 12월 10일(목)</b><span>주문 후 영업일 기준 7~10일 제작 · 마감 후에는 주문을 받지 않아요</span></div>
     <div class="chips"><span class="chip">총 11피스</span><span class="chip">퍼지 질감</span><span class="chip">무광 코팅 마감</span><span class="chip">3D 프린팅 제작</span><span class="chip">제작 영업일 7~10일</span><span class="chip">가로 약 44cm</span></div>
-    <span class="badge">실물 사진은 준비 중이에요 · 위 이미지는 3D 렌더링입니다</span>
   </div>
 
   <section>
@@ -105,7 +108,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
       <div class="piece"><i style="background:var(--yellow)"></i><div><b>MERRY</b><small>옐로우 · 5피스</small></div></div>
       <div class="piece"><i style="background:var(--red)"></i><div><b>X · M · S</b><small>레드 · 3피스</small></div></div>
       <div class="piece"><i style="background:var(--white)"></i><div><b>하이픈 ( - )</b><small>화이트 · 1피스</small></div></div>
-      <div class="piece"><i style="background:var(--green)"></i><div><b>트리 A</b><small>그린 · 1피스</small></div></div>
+      <div class="piece"><i style="background:#136B66"></i><div><b>트리 A</b><small>청록 그린 · 1피스</small></div></div>
       <div class="piece"><i style="background:linear-gradient(135deg,#E9CD72,#B8902A 55%,#8E6B18)"></i><div><b>별 ★</b><small>골드 · 1피스</small></div></div>
     </div>
   </section>
@@ -179,7 +182,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
       <li>모니터·휴대폰 화면에 따라 실제 색상과 조금 다르게 보일 수 있어요.</li>
       <li>PLA는 열에 약해요. 난로·차 안·직사광선이 강한 곳처럼 뜨거운 곳은 피해 주세요.</li>
       <li>작은 피스(별, 글자)는 어린아이가 입에 넣지 않도록 주의해 주세요.</li>
-      <li>위 3D 이미지는 실제 출력 모델로 만든 렌더링이에요. 실물 사진은 곧 업데이트할게요.</li>
+      <li>사진 속 작은 트리 두 개는 촬영 소품이에요. 세트 구성(11피스)에는 포함되지 않아요.</li>
     </ul>
   </section>
 
