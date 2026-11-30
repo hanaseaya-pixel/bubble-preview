@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이름 키링 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 3D stage left (sticky on desktop), numbered order steps right; stacks on phones */
+:root{
+  --bg:#F3F1F6; --panel:#FFFFFF; --ink:#262230; --muted:#6B6578; --line:#E2DEE8;
+  --accent:#7A5BC7; --accent-ink:#FFFFFF; --stage:#ECE8F2; --warn:#B4542A;
+  --display:"Jua","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.real{margin:0 0 18px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.real img{display:block;width:100%;max-width:520px;height:auto;max-height:560px;object-fit:cover;object-position:center 30%;border-radius:18px}
+.real figcaption{font-size:12.5px;color:var(--muted)}
+.stage-col{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.stage-col{position:static}}
+.stage{position:relative;background:var(--stage);border-radius:18px;aspect-ratio:4/3;max-width:100%;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage .hud{position:absolute;left:12px;bottom:10px;right:12px;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);pointer-events:none;flex-wrap:wrap}
+.stage .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.view-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.sw:focus-visible,.gchip:focus-visible,.opt:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.step h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 12px;font-weight:700}
+.step h2 .n{font-family:var(--display);font-weight:400;color:var(--accent);font-size:18px;letter-spacing:.04em}
+textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:84px}
+.hint{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hint .bad{color:var(--warn)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.opt b{font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1}
+.opt span{font-size:12.5px;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:520px;overflow:auto;padding:2px}
+.ccard{border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--bg);min-width:0}
+.ccard img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:9px}
+.ccard b{font-size:12.5px;line-height:1.25}
+.ccard .add{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ccard .add button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 0;cursor:pointer}
+.ccard .add button:hover{border-color:var(--accent);color:var(--accent)}
+.strip-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}
+.strip .c{width:40px;height:40px;border-radius:50%;overflow:hidden;border:none;padding:0;cursor:pointer;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.strip .c img{width:100%;height:100%;object-fit:cover;display:block}
+.strip .l{font-family:var(--display);font-size:20px;line-height:1;min-width:30px;height:38px;display:grid;place-items:center;background:#F4F4F0;border:4px solid;border-radius:9px;color:#262230}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.gchip{font-family:var(--display);font-size:19px;min-width:40px;height:44px;border-radius:12px;border:4px solid transparent;cursor:pointer;display:grid;place-items:center;padding:0 8px;line-height:1}
+.gchip[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px;transform:translateY(-2px)}
+.gchip.br{min-width:auto;background:transparent;color:var(--muted);font-family:var(--body);font-size:12px;cursor:default;border:none;padding:0 2px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.sw{font:inherit;font-size:12.5px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 8px;cursor:pointer;text-align:left;line-height:1.25}
+.sw i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;gap:8px;flex-wrap:wrap}
+.total b{font-family:var(--display);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.copybox{width:100%;margin-top:10px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:120px}
+.toast{font-size:13px;color:var(--accent);font-weight:700}
+@media (max-width:480px){.stage{aspect-ratio:1/1}.stage .hud{font-size:11.5px}}
+.embed .wrap{padding-block:8px 16px}
+.embed header{display:none}
+.embed .grid{grid-template-columns:minmax(0,1fr)}
+.embed .stage-col{position:static}
+@media (min-width:480px){
+  .embed .wrap{padding-block:8px;padding-left:8px;padding-right:8px}
+  .embed .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+  .embed .stage-col{will-change:transform}
+  .embed .stage{aspect-ratio:1/1}
+  .embed .steps{gap:10px}
+  .embed .step{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){.gchip[aria-pressed="true"]{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>이름 키링 만들기</h1>
+    <p>참 비즈를 고르고 이름을 입력한 뒤, 글자마다 테두리 색을 골라 보세요.</p>
+  </header>
+
+  <figure class="real"><img src="keyrings.jpg" width="901" height="1600" alt="알파벳 비즈와 참 비즈로 만든 이름 키링들. 흰 글자에 파스텔 테두리, 판다·인어·꽃 참이 함께 꿰어져 있어요."><figcaption>실물 사진 · 알파벳 비즈와 참 비즈로 만든 이름 키링</figcaption></figure>
+  <div class="grid">
+    <div class="stage-col">
+      <div class="stage" id="stage">
+        <div class="loading" id="loading">3D 모델 불러오는 중…</div>
+        <div class="hud"><span id="hud">—</span><span>드래그로 돌려보기 · 글자 탭하면 선택</span></div>
+      </div>
+      <div class="view-btns">
+        <button class="btn" type="button" id="vFront">정면</button>
+        <button class="btn" type="button" id="vAngle">비스듬히</button>
+        <button class="btn" type="button" id="vTop">위에서</button>
+      </div>
+      <div class="strip-box"><b>키링 구성</b><div class="strip" id="strip" aria-label="키링 구성 순서"></div><p class="note">참을 누르면 빠져요 · 왼쪽부터 꿰는 순서예요</p></div>
+      <p class="note">글자 비즈 1개 약 2cm · 앞면 글자는 흰색, 테두리는 고른 색으로 출력해요.<br>모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
+    </div>
+
+    <div class="steps">
+      <section class="step">
+        <h2><span class="n">01</span>문구 입력</h2>
+        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 숫자 · 공백 · 줄바꿈</label>
+        <textarea id="txt" rows="2" spellcheck="false" autocomplete="off">JIWOO</textarea>
+        <div class="hint"><span id="cnt">0 / 30자</span><span id="bad" class="bad"></span></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">02</span>참 비즈 고르기</h2>
+        <p class="note" style="margin:-6px 0 10px">개당 1,000원 · 색상은 사진 그대로 · 이름 앞이나 뒤에 달 수 있어요</p>
+        <div class="cgrid" id="cgrid"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">03</span>글자별 테두리 색</h2>
+        <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
+        <div class="swatches" id="swatches" role="group" aria-label="테두리 색"></div>
+        <div class="row">
+          <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
+          <span class="note" id="curInfo"></span>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">04</span>주문 내용</h2>
+        <dl class="sum">
+          <dt>문구</dt><dd id="sText">—</dd>
+          <dt>알파벳</dt><dd id="sQty">—</dd>
+          <dt>참 비즈</dt><dd id="sCharm">—</dd>
+        </dl>
+        <div class="total"><span>예상 금액</span><b id="sTotal">0원</b></div>
+        <p class="note">배송비 별도 · 알파벳은 공백을 뺀 글자 1개씩, 참 비즈는 고른 개수만큼 제작돼요.</p>
+        <div class="row">
+          <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+        <label class="note" for="copyText" style="display:block;margin-top:10px">복사한 내용을 주문서의 배송메모나 요청사항에 붙여넣어 주세요.</label>
+        <textarea class="copybox" id="copyText" readonly></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* 쇼핑몰 상세설명 안(iframe)에 들어갈 때: 높이 알려주기 + 넓은 팝업에서 왼쪽 미리보기 따라오기 */
+const EMBED = /[?&]embed/.test(location.search);
+if(EMBED){
+  document.documentElement.classList.add("embed");
+  const send=()=>{try{const w=document.querySelector(".wrap");parent.postMessage({bubblePreviewHeight:Math.ceil(w.getBoundingClientRect().height)},"*");}catch(e){}};
+  new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); window.addEventListener("resize",send);
+  let scrollTop=0, raf=0;
+  const follow=()=>{raf=0; const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); if(!col||!grid) return;
+    if(window.innerWidth<480){col.style.transform="";return;}
+    const max=Math.max(0,grid.offsetHeight-col.offsetHeight); const y=Math.min(max,Math.max(0,scrollTop-grid.offsetTop+8));
+    col.style.transform=y?`translateY(${y}px)`:""; };
+  window.addEventListener("message",e=>{const d=e.data; if(!d||typeof d.bubbleScroll!=="number") return; scrollTop=d.bubbleScroll; if(!raf) raf=requestAnimationFrame(follow);});
+}
+/* ===== 가게에서 바꾸는 설정 ===== */
+const PRICE = 400;            // 글자 1개
+const COLORS = [
+  ["메이플 레드","#B3262B"],["코랄 핑크","#F08A80"],["피치","#FDD4DA"],["번트 오렌지","#D2652D"],["핫 옐로우","#E7E54B"],
+  ["연노랑","#F6E7A1"],["sk스킨톤","#F1C8A8"],["밝은 나무색","#DDBB8A"],["연갈색","#C7A27C"],
+  ["밤색","#6E3B2A"],["다크 브라운","#4A2E1E"],["연녹색","#A8D58A"],["밀크 그린","#C9E3C1"],
+  ["민트 그린","#9ED9C3"],["소나무 녹색","#2F5D3A"],["아이스 블루","#A9D6E8"],["써니 블루","#3BA3E0"],
+  ["사파이어 블루","#1F4FA3"],["연보라색","#D6C6EC"],["라일락 퍼플","#B9A2D4"],["노블 퍼플","#5B3A8C"],
+  ["미드나잇 블랙","#1E1E22"],["흰색","#F4F4F0"],
+];
+const MAX = 30;
+const REF_H = 19.6;   // 글자 비즈 세로(mm)
+const GAP = 0.8;      // 비즈 사이 간격(mm)
+/* ============================== */
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString("ko-KR")+"원";
+const ci = name => COLORS.findIndex(c=>c[0]===name);
+let cur=0; const face=ci("흰색"); let lastColor=ci("라일락 퍼플");
+const CHARM_PRICE=1000;
+const CHARMS=[["flower","보라 꽃"],["redflower","빨간 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["heart","하트"],["star","별"],["butterfly","나비"],["bee","꿀벌"],["cat","고양이"],["ladybug","무당벌레"],["ribbon","리본"],["sun","해님"],["rocket","로켓"],["matcha","말차 거품기"],["coffee","커피"],["cupcake","컵케이크"],["burger","햄버거"],["candy","사탕"],["macaron","마카롱"],["ninja","닌자"],["clownfish","흰동가리"],["crab","게"],["dolphin","돌고래"],["jellyfish","해파리"],["narwhal","일각고래"],["octopus","문어"],["pufferfish","복어"],["seal","물범"],["starfish","불가사리"],["turtle","거북이"],["whale","고래"]];
+const cname=id=>(CHARMS.find(c=>c[0]===id)||[0,id])[1];
+let front=["flower","panda"], back=["flower"];
+$("cgrid").innerHTML=CHARMS.map(([id,n])=>`<div class="ccard"><img src="img/${id}.png" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><div class="add"><button type="button" data-id="${id}" data-pos="f" aria-label="${n} 이름 앞에 달기">앞에 +</button><button type="button" data-id="${id}" data-pos="b" aria-label="${n} 이름 뒤에 달기">뒤에 +</button></div></div>`).join("");
+$("cgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-id]"); if(!b) return; (b.dataset.pos==="f"?front:back).push(b.dataset.id); renderUI(false);});
+$("strip").addEventListener("click",e=>{const b=e.target.closest(".c"); if(!b) return; (b.dataset.pos==="f"?front:back).splice(+b.dataset.i,1); renderUI(false);});
+let colors=["연노랑","라일락 퍼플","아이스 블루","민트 그린","코랄 핑크"].map(ci);
+
+function parse(raw){
+  const lines=[[]]; const bad=new Set(); let n=0;
+  for(const ch of raw.toUpperCase()){
+    if(ch==="\n"){ if(lines.length<4) lines.push([]); continue; }
+    if(ch===" "||ch==="　"){ lines[lines.length-1].push(null); continue; }
+    if(!/[A-Z0-9]/.test(ch)){ bad.add(ch); continue; }
+    if(n>=MAX) continue;
+    lines[lines.length-1].push(ch); n++;
+  }
+  return {lines,bad:[...bad],n};
+}
+
+/* ---------- 3D ---------- */
+const stage=$("stage");
+let renderer,scene,camera,controls,data=null,group,meshes=[],geoCache={},down=null,bounds={w:REF_H,h:REF_H},view="angle",fitted=false;
+function initThree(){
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(30,1,1,5000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x948ca3,0.8));
+  const key=new THREE.DirectionalLight(0xffffff,0.8); key.position.set(-50,90,140); key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-250,right:250,top:250,bottom:-250,near:1,far:600});
+  scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,0.3); rim.position.set(100,30,-60); scene.add(rim);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:0.12}));
+  ground.position.z=-0.2; ground.receiveShadow=true; scene.add(ground);
+  group=new THREE.Group(); scene.add(group);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=0.1; controls.enablePan=false;
+  new ResizeObserver(resize).observe(stage); resize();
+  renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+  renderer.domElement.addEventListener("pointerup",pick);
+  (function loop(){controls.update();for(const g of meshes){const t=g.userData.gi===cur?3:0;g.userData.lift+=(t-g.userData.lift)*0.2;g.position.z=g.userData.lift;}renderer.render(scene,camera);requestAnimationFrame(loop)})();
+}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h||!renderer) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();}
+function geo(key,part){
+  const id=key+part; if(geoCache[id]) return geoCache[id];
+  const d=data.idx[key][part];
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(data.bin,d.o,d.v*3),3));
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(data.bin,d.o+d.v*12,d.t*3),1));
+  g.computeVertexNormals(); return geoCache[id]=g;
+}
+const mat=(hex)=>new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.85,metalness:0});
+function build(p){
+  if(!data) return;
+  for(const g of meshes){group.remove(g); g.traverse(o=>{if(o.material)o.material.dispose();});}
+  meshes=[];
+  const LH=REF_H+4; let gi=0,maxW=0; const rows=[];
+  p.lines.forEach((line,li)=>{
+    let x=0; const row=[];
+    for(const k of line){
+      if(k===null){x+=REF_H*0.5; continue;}
+      const d=data.idx[k]; if(!d) continue; const w=d.size[0];
+      const g=new THREE.Group();
+      const mb=new THREE.Mesh(geo(k,"b"),mat(COLORS[colors[gi]??0][1])); mb.castShadow=true; g.add(mb);
+      const mf=new THREE.Mesh(geo(k,"f"),mat(COLORS[face][1])); mf.castShadow=true; g.add(mf);
+      g.userData={gi,cx:x+w/2,y:-li*LH,lift:0}; row.push(g); x+=w+GAP; gi++;
+    }
+    rows.push({row,w:Math.max(0,x-GAP)}); maxW=Math.max(maxW,x-GAP);
+  });
+  rows.forEach(({row,w})=>row.forEach(g=>{g.position.set(g.userData.cx-w/2,g.userData.y,0);group.add(g);meshes.push(g);g.traverse(o=>o.userData.gi=g.userData.gi);}));
+  group.position.y=(p.lines.length-1)*LH/2;
+  bounds={w:Math.max(maxW,REF_H),h:p.lines.length*LH-4};
+}
+function fit(v){
+  view=v||view; if(!camera) return;
+  const fov=camera.fov*Math.PI/180, size=Math.max(bounds.w/camera.aspect,bounds.h);
+  const dist=size/(2*Math.tan(fov/2))*1.3+15;
+  const dir=view==="top"?new THREE.Vector3(0,0.75,0.66):view==="angle"?new THREE.Vector3(-0.42,0.3,0.86):new THREE.Vector3(0,0.06,1);
+  controls.target.set(0,0,4); camera.position.copy(dir.normalize().multiplyScalar(dist).add(controls.target)); controls.update();
+}
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(e){
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera); const hit=ray.intersectObjects(meshes,true)[0];
+  if(hit){cur=hit.object.userData.gi; renderUI(false);}
+}
+
+/* ---------- UI ---------- */
+const txt=$("txt");
+const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
+const swHTML=(sel,prefix)=>COLORS.map(([n,h],i)=>`<button type="button" class="sw" id="${prefix}${i}" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${h}"></i>${n}</button>`).join("");
+$("swatches").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; const i=+b.dataset.i; lastColor=i; const p=parse(txt.value); if(!p.n) return; colors[cur]=i; if(cur<p.n-1) cur++; renderUI(true);});
+$("applyAll").addEventListener("click",()=>{const p=parse(txt.value); const c=colors[cur]??lastColor; for(let i=0;i<p.n;i++) colors[i]=c; renderUI(true);});
+$("gchips").addEventListener("click",e=>{const b=e.target.closest(".gchip[data-i]"); if(!b) return; cur=+b.dataset.i; renderUI(false);});
+txt.addEventListener("input",()=>{const p=parse(txt.value); while(colors.length<p.n) colors.push(lastColor); if(cur>=p.n) cur=Math.max(0,p.n-1); renderUI(true); fit(view);});
+function renderUI(rebuild){
+  const p=parse(txt.value);
+  $("cnt").textContent=`${p.n} / ${MAX}자`;
+  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(p.n>=MAX?`최대 ${MAX}자까지예요`:"");
+  const fh=COLORS[face][1]; let gi=0, html="";
+  p.lines.forEach((line,li)=>{
+    if(li>0) html+=`<span class="gchip br" aria-hidden="true">줄바꿈</span>`;
+    for(const k of line){ if(k===null) continue; const [n,h]=COLORS[colors[gi]];
+      html+=`<button type="button" class="gchip" data-i="${gi}" aria-pressed="${gi===cur}" style="background:${fh};color:${lum(fh)>0.6?"#262230":"#fff"};border-color:${h}" aria-label="${gi+1}번째 글자 ${k}, 테두리 ${n}">${k}</button>`; gi++; }
+  });
+  $("gchips").innerHTML=html||`<span class="note">문구를 먼저 입력해 주세요.</span>`;
+  $("swatches").innerHTML=swHTML(colors[cur],"sw");
+  { let k=0; const chip=(arr,pos)=>arr.map((id,i)=>`<button type="button" class="c" data-pos="${pos}" data-i="${i}" title="${cname(id)} 빼기" aria-label="${cname(id)} 빼기"><img src="img/${id}.png" alt=""></button>`).join("");
+    const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
+    $("strip").innerHTML=chip(front,"f")+letters+chip(back,"b"); }
+  $("curInfo").textContent=p.n?`${cur+1}번째 글자 선택됨 · 색을 누르면 다음 글자로 넘어가요`:"";
+  if(rebuild) build(p);
+  if(rebuild && data && !fitted){fit("angle");fitted=true;}
+  const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
+  const nc=front.length+back.length, total=p.n*PRICE+nc*CHARM_PRICE;
+  $("sText").textContent=textOut||"—"; $("sQty").textContent=`${p.n}개 (글자당 ${won(PRICE)})`;
+  $("sCharm").textContent=nc?`${nc}개 (개당 ${won(CHARM_PRICE)})`:"없음"; $("sTotal").textContent=won(total);
+  $("hud").textContent=p.n?`${p.n}글자 · 참 ${nc}개`:"—";
+  let k2=0; const per=[]; p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
+  const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
+  $("copyText").value=(p.n||nc)?["[이름 키링 주문]",`구성 순서: ${order}`,`알파벳: ${p.n}개 × ${won(PRICE)} = ${won(p.n*PRICE)} (앞면 흰색)`,"글자별 테두리 색:",...per,`참 비즈: ${nc}개 × ${won(CHARM_PRICE)} = ${won(nc*CHARM_PRICE)}`,`합계: ${won(total)}`].join("\n"):"";
+}
+$("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
+  const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
+  const fb=()=>{$("copyText").focus();$("copyText").select();$("toast").textContent="선택된 내용을 복사해 주세요"};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}});
+$("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
+renderUI(false);
+try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
+Promise.all([fetch("letters.json").then(r=>r.json()),fetch("letters.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
+  .then(([idx,bin])=>{data={idx,bin}; $("loading").hidden=true; renderUI(true);})
+  .catch(()=>{$("loading").textContent="3D 모델을 불러오지 못했어요. 새로고침해 주세요.";});
+</script>
+</body>
+</html>
