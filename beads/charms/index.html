@@ -98,7 +98,7 @@ const qty={}; let theme="all";
 function render(){
   $("tabs").innerHTML=[["all","전체"],...THEMES.map(t=>[t.id,t.name])].map(([id,n])=>`<button type="button" class="tab" data-t="${id}" aria-pressed="${theme===id}">${n}</button>`).join("");
   $("list").innerHTML=THEMES.filter(t=>theme==="all"||t.id===theme).map(t=>`<section><h2>${t.name}<small>${t.items.length}종</small></h2><div class="grid">`+
-    t.items.map(([id,n])=>`<div class="card${qty[id]?" on":""}"><img src="img/${id}.png" alt="${n} 참 비즈" width="320" height="320"><b>${n}</b>
+    t.items.map(([id,n])=>`<div class="card${qty[id]?" on":""}"><img src="img/${id}.png?v=3" alt="${n} 참 비즈" width="320" height="320"><b>${n}</b>
       <div class="qty"><button type="button" class="qbtn" data-id="${id}" data-d="-1" aria-label="${n} 빼기">−</button><output aria-live="polite">${qty[id]||0}</output><button type="button" class="qbtn plus" data-id="${id}" data-d="1" aria-label="${n} 담기">+</button></div></div>`).join("")+`</div></section>`).join("");
   summary();
 }
