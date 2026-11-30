@@ -221,10 +221,12 @@ function renderFlower(){ $("flIco").innerHTML=flowerSVG(COLORS[flowerColor][1],3
 let front=["fl:"+ci("코랄 핑크"),"panda"], back=["fl:"+ci("라일락 퍼플")];
 $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<div class="ccard"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><div class="add"><button type="button" data-id="${id}" data-pos="f" aria-label="${n} 이름 앞에 달기">앞에 +</button><button type="button" data-id="${id}" data-pos="b" aria-label="${n} 이름 뒤에 달기">뒤에 +</button></div></div>`).join("");
 $("flSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flowerColor=+b.dataset.i; renderFlower();});
-$("flFront").addEventListener("click",()=>{front.push("fl:"+flowerColor); renderUI(true); fit(view);});
-$("flBack").addEventListener("click",()=>{back.push("fl:"+flowerColor); renderUI(true); fit(view);});
+// 꽃 비즈는 항상 맨 앞(앞쪽) / 맨 뒤(뒤쪽)에 오도록 정렬
+function edges(){ front=[...front.filter(isFl),...front.filter(x=>!isFl(x))]; back=[...back.filter(x=>!isFl(x)),...back.filter(isFl)]; }
+$("flFront").addEventListener("click",()=>{front.unshift("fl:"+flowerColor); edges(); renderUI(true); fit(view);});
+$("flBack").addEventListener("click",()=>{back.push("fl:"+flowerColor); edges(); renderUI(true); fit(view);});
 renderFlower();
-$("cgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-id]"); if(!b) return; (b.dataset.pos==="f"?front:back).push(b.dataset.id); renderUI(true); fit(view);});
+$("cgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-id]"); if(!b) return; (b.dataset.pos==="f"?front:back).push(b.dataset.id); edges(); renderUI(true); fit(view);});
 $("strip").addEventListener("click",e=>{const b=e.target.closest(".c"); if(!b) return; (b.dataset.pos==="f"?front:back).splice(+b.dataset.i,1); renderUI(true); fit(view);});
 let colors=["연노랑","라일락 퍼플","아이스 블루","민트 그린","코랄 핑크"].map(ci);
 
