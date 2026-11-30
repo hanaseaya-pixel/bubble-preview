@@ -28,6 +28,11 @@ h2{font-size:clamp(22px,5vw,28px)}
 p{margin:0}
 .hero{display:flex;flex-direction:column;gap:14px;text-align:center}
 .lead{color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gallery figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gallery figure.wide{grid-column:1/-1}
+.gallery img{display:block;width:100%;height:auto;border-radius:16px}
+.gallery figcaption{font-size:12.5px;color:var(--muted)}
 .real{margin:0;display:flex;flex-direction:column;gap:6px}
 .real img{display:block;width:100%;height:auto;border-radius:20px}
 .real figcaption{font-size:12.5px;color:var(--muted)}
@@ -88,7 +93,7 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
     <p class="eyebrow">Yeon Atelier · Christmas Edition</p>
     <h1><span class="y">MERRY</span><br><span class="r">X</span>-<span class="r">M</span><span class="g">A</span><span class="r">S</span> 버블레터 세트</h1>
     <p class="lead">말랑하게 부푼 버블 글씨로 만든 크리스마스 오브제.<br>A는 별을 단 크리스마스 트리예요.</p>
-    <figure class="real"><img src="real.jpg" width="1600" height="901" alt="빨간 깅엄 체크 천 위에 놓인 실물 MERRY X-MAS 세트. 노란 MERRY, 빨간 X·M·S, 흰 하이픈, 골드 별을 단 청록 트리 A. 퍼지 질감의 오돌토돌한 표면."><figcaption>실물 사진 · 뒤쪽 작은 트리 두 개는 촬영 소품이라 구성에 포함되지 않아요</figcaption></figure>
+    <figure class="real"><img src="photos/full.jpg" width="1600" height="788" alt="빨간 깅엄 체크 천 위에 놓인 실물 MERRY X-MAS 세트. 노란 MERRY, 빨간 X·M·S, 흰 하이픈, 골드 별을 단 청록 트리 A. 퍼지 질감의 오돌토돌한 표면."><figcaption>실물 사진 · 뒤쪽 작은 트리 두 개는 촬영 소품이라 구성에 포함되지 않아요</figcaption></figure>
     <div class="stage" id="stage">
       <span class="tag">3D로 돌려보기</span>
       <div class="loading" id="loading">3D 모델 불러오는 중…</div>
@@ -100,6 +105,19 @@ ul.notice{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;
     <div class="deadline"><b>크리스마스 시즌 주문 마감 · 12월 10일(목)</b><span>주문 후 영업일 기준 7~10일 제작 · 마감 후에는 주문을 받지 않아요</span></div>
     <div class="chips"><span class="chip">총 11피스</span><span class="chip">퍼지 질감</span><span class="chip">무광 코팅 마감</span><span class="chip">3D 프린팅 제작</span><span class="chip">제작 영업일 7~10일</span><span class="chip">가로 약 44cm</span></div>
   </div>
+
+  <section>
+    <div class="sec-head"><p class="eyebrow">Detail</p><h2>실물 디테일</h2></div>
+    <p>보송보송한 퍼지 질감에 무광 코팅으로 마감했어요. 가까이서 보면 결이 이렇게 보여요.</p>
+    <div class="gallery">
+      <figure class="wide"><img src="photos/d_merry.jpg" width="1600" height="901" alt="노란 MERRY 글자를 비스듬히 가까이서 본 모습. 표면 전체에 오돌토돌한 퍼지 질감."><figcaption>MERRY · 옐로우</figcaption></figure>
+      <figure><img src="photos/d_x.jpg" width="846" height="1525" alt="빨간 X와 흰 하이픈, 뒤쪽 노란 MERRY 일부"><figcaption>X · 하이픈</figcaption></figure>
+      <figure><img src="photos/d_m.jpg" width="901" height="1498" alt="빨간 M과 뒤쪽 노란 RY 글자"><figcaption>M</figcaption></figure>
+      <figure><img src="photos/d_a.jpg" width="901" height="1482" alt="매끈한 골드 별을 단 청록 트리 모양 A"><figcaption>트리 A · 골드 별</figcaption></figure>
+      <figure><img src="photos/d_s.jpg" width="901" height="1555" alt="빨간 S. 뒤쪽에 작은 트리 소품 두 개"><figcaption>S</figcaption></figure>
+    </div>
+    <p class="note">뒤쪽 작은 트리 두 개는 촬영 소품이라 구성에 포함되지 않아요.</p>
+  </section>
 
   <section>
     <div class="sec-head"><p class="eyebrow">Set</p><h2>세트 구성</h2></div>
