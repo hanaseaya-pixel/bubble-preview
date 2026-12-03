@@ -439,11 +439,15 @@ function renderUI(rebuild){
 let ORD={text:"",extra:0,asm:false}, ordTimer=0;
 if(EMBED){ const b=$("toOrder"); b.hidden=false; $("copy").classList.remove("primary");
   $("copyNote").innerHTML="<b>주문서에 바로 넣기</b>를 누르면 옵션과 <b>배송 시 요청사항</b>이 자동으로 채워져요. 안 되면 <b>주문 내용 복사</b> 후 배송 시 요청사항에 붙여넣어 주세요.";
-  b.addEventListener("click",()=>{ if(!ORD.text){$("toast").textContent="이름을 먼저 넣어 주세요";return;}
-    try{parent.postMessage({bubbleOrder:ORD},"*");}catch(e){}
-    clearTimeout(ordTimer); ordTimer=setTimeout(()=>{$("toast").textContent="자동으로 못 넣었어요 · 복사해서 붙여넣어 주세요";},1500); });
+  let copied=false;
+  const say=(t,ms)=>{$("toast").textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>$("toast").textContent="",ms||3000);};
+  b.addEventListener("click",()=>{ if(!ORD.text){say("이름을 먼저 넣어 주세요");return;}
+    const send=c=>{copied=c; try{parent.postMessage({bubbleOrder:Object.assign({copied:c},ORD)},"*");}catch(e){}
+      clearTimeout(ordTimer); ordTimer=setTimeout(()=>say(c?"주문 내용을 복사했어요 · 주문서 배송 시 요청사항에 붙여넣어 주세요":"자동으로 못 넣었어요 · 주문 내용 복사 후 붙여넣어 주세요",8000),1500);};
+    try{navigator.clipboard.writeText(ORD.text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
   window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(ordTimer);
-    $("toast").textContent=d.bubbleOrderDone?"주문서에 넣었어요":"자동으로 못 넣었어요 · 복사해서 붙여넣어 주세요"; setTimeout(()=>$("toast").textContent="",3000);});
+    if(d.filled===false&&d.picked) say(copied?"옵션을 골라 뒀어요 · 주문 내용도 복사됐어요. 구매하기 → 배송 시 요청사항에 붙여넣어 주세요":"옵션을 골라 뒀어요 · 주문 내용 복사 후 구매하기 → 배송 시 요청사항에 붙여넣어 주세요",8000);
+    else say(d.bubbleOrderDone?"주문서에 넣었어요":(copied?"자동으로 못 넣었어요 · 복사됐으니 배송 시 요청사항에 붙여넣어 주세요":"자동으로 못 넣었어요 · 주문 내용 복사 후 붙여넣어 주세요"),d.bubbleOrderDone?3000:8000);});
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
