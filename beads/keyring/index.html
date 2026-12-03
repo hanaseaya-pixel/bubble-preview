@@ -76,7 +76,7 @@ header p{margin:0;color:var(--muted)}
 .strip .fl{width:40px;height:40px;border-radius:50%;border:none;padding:0;background:#fff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
 .strip .ring{width:30px;height:30px;border-radius:50%;border:4px solid #B9BCC4;flex:none}
 .strip .bd{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.strip .tail{display:flex;flex-direction:column;gap:3px;padding-left:6px;border-left:3px solid #E9B949}
+.strip .tail{display:flex;flex-direction:column;gap:3px;padding-left:6px;border-left:3px solid}
 .strip-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}
 .strip .c{width:40px;height:40px;border-radius:50%;overflow:hidden;border:none;padding:0;background:#fff;box-shadow:0 0 0 1px var(--line)}
@@ -133,7 +133,7 @@ header p{margin:0;color:var(--muted)}
         <button class="btn" type="button" id="vAngle">비스듬히</button>
         <button class="btn" type="button" id="vTop">위에서</button>
       </div>
-      <div class="strip-box"><b>키링 구성</b><div class="strip" id="strip" aria-label="키링 구성 순서"></div><p class="note">왼쪽부터 꿰는 순서예요 · O링 – 비즈 – 꽃 – 참 – 이름 – 꽃 – 매듭 순서예요 · O링·끈·기타 비즈 색은 예시예요</p></div>
+      <div class="strip-box"><b>키링 구성</b><div class="strip" id="strip" aria-label="키링 구성 순서"></div><p class="note">왼쪽부터 꿰는 순서예요 · O링 – 비즈 – 꽃 – 참 – 이름 – 꽃 – 매듭 순서예요</p></div>
       <p class="note">글자 비즈 크기: 세로 약 2.0cm · 가로 1.2~2.4cm (글자마다 달라요) · 두께 0.8cm · 앞면 글자는 흰색, 테두리는 고른 색으로 출력해요.<br>모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
     </div>
 
@@ -153,7 +153,7 @@ header p{margin:0;color:var(--muted)}
       </section>
 
       <section class="step">
-        <h2><span class="n">03</span>꽃 비즈 색</h2>
+        <h2><span class="n">03</span>꽃 비즈 · 끈 색</h2>
         <p class="note" style="margin:-6px 0 10px">맨 앞과 맨 뒤에 꽃 비즈가 하나씩 들어가요 · 크기 <span id="flSz"></span> · 앞뒤 색을 따로 고를 수 있어요</p>
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="flIcoF" aria-hidden="true"></span><div><b>맨 앞 꽃</b><span class="note" id="flNameF"></span></div></div>
@@ -162,6 +162,11 @@ header p{margin:0;color:var(--muted)}
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="flIcoB" aria-hidden="true"></span><div><b>맨 뒤 꽃</b><span class="note" id="flNameB"></span></div></div>
           <div class="swatches" id="flSwB" role="group" aria-label="맨 뒤 꽃 비즈 색"></div>
+        </div>
+        <p class="note" style="margin:8px 0 0">기타 비즈는 꽃 비즈와 같은 색으로 들어가요 · O링 쪽 1개는 맨 앞 꽃 색, 끈 끝 2개는 맨 뒤 꽃 색</p>
+        <div class="flower-box">
+          <div class="flower-head"><span class="flower-ico" id="cdIco" aria-hidden="true"></span><div><b>끈 색</b><span class="note" id="cdName"></span></div></div>
+          <div class="swatches" id="cdSw" role="group" aria-label="끈 색"></div>
         </div>
       </section>
 
@@ -182,6 +187,8 @@ header p{margin:0;color:var(--muted)}
           <dt>이름</dt><dd id="sText">—</dd>
           <dt>캐릭터 참</dt><dd id="sCharm">—</dd>
           <dt>꽃 비즈</dt><dd id="sFlower">—</dd>
+          <dt>기타 비즈</dt><dd id="sBead">—</dd>
+          <dt>끈</dt><dd id="sCord">—</dd>
         </dl>
         <div class="total"><span>키트 금액</span><b id="sTotal">4,500원</b></div>
         <p class="note">배송비 별도 · 키트 1개 기준 금액이에요 · 받으신 구성품으로 직접 꿰어 만드는 제작 키트예요.</p>
@@ -238,6 +245,11 @@ const cname=id=>isFl(id)?`꽃 (${COLORS[flColor(id)][0]})`:(CHARMS.find(c=>c[0]=
 const flowerSVG=(hex,size)=>`<svg width="${size}" height="${size}" viewBox="-12 -12 24 24">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos((a-90)*Math.PI/180)*5.6).toFixed(2)}" cy="${(Math.sin((a-90)*Math.PI/180)*5.6).toFixed(2)}" r="5" fill="${hex}"/>`).join("")}<circle r="4.6" fill="${hex}"/><circle r="2.2" fill="#fff" stroke="rgba(0,0,0,.15)" stroke-width=".5"/></svg>`;
 /* 세트 구성: [맨 앞 꽃] [캐릭터 참 1개] [알파벳 1~5] [맨 뒤 꽃] — 순서 고정 */
 let flF=ci("코랄 핑크"), flB=ci("라일락 퍼플"), charm="panda";
+const CORDS=[["형광핑크","#FF5FA2"],["퍼플","#7E5BC2"],["옐로우","#F2D27A"],["오렌지","#E9A53A"],["라이트블루","#A9C4E8"]];
+let cordI=2;
+const cordSVG=hex=>`<svg width="38" height="38" viewBox="0 0 38 38"><path d="M4 26 C10 6, 16 34, 22 14 S32 10, 34 22" fill="none" stroke="${hex}" stroke-width="5" stroke-linecap="round"/></svg>`;
+function renderCord(){ $("cdIco").innerHTML=cordSVG(CORDS[cordI][1]); $("cdName").textContent=CORDS[cordI][0];
+  $("cdSw").innerHTML=CORDS.map(([n,h],i)=>`<button type="button" class="sw" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h}"></i>${n}</button>`).join(""); }
 let front=[], back=[];
 function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
 syncSet();
@@ -247,8 +259,9 @@ function renderFlower(){ $("flSz").textContent=szText("redflower");
 function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><span class="sz">${szText(id)}</span><span class="pick">${charm===id?"선택됨":"선택"}</span></button>`).join(""); }
 $("flSwF").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flF=+b.dataset.i; syncSet(); renderFlower(); renderUI(true);});
 $("flSwB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flB=+b.dataset.i; syncSet(); renderFlower(); renderUI(true);});
+$("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
-renderFlower(); renderCharms();
+renderFlower(); renderCharms(); renderCord();
 let colors=["연노랑","라일락 퍼플","아이스 블루","민트 그린","코랄 핑크"].map(ci);
 
 function parse(raw){
@@ -306,10 +319,10 @@ function cgeo(id,part){ const key=id+part.o; if(cgeoCache[key]) return cgeoCache
 const cmat=(hex)=>new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.8,metalness:0,flatShading:true});
 const mat=(hex)=>new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.85,metalness:0,flatShading:true});
 /* 제작 키트 부속: O링 · 끈 · 기타 비즈 (미리보기용 기본 도형) */
-const CORD_HEX="#E9B949", RING_HEX="#C9CCD3";
+const RING_HEX="#C9CCD3";
 const smat=(hex,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(hex).convertSRGBToLinear(),roughness:0.6,metalness:0},o));
 function addKit(w){
-  const x0=-w/2, x1=w/2, z=4, R=3.4, RR=10, cord=smat(CORD_HEX,{roughness:0.9});
+  const x0=-w/2, x1=w/2, z=4, R=3.4, RR=10, cord=smat(CORDS[cordI][1],{roughness:0.9});
   const kit=new THREE.Group();
   const add=(geo,m,x=0,y=0,zz=0)=>{const o=new THREE.Mesh(geo,m); o.position.set(x,y,zz); o.castShadow=true; o.userData.own=1; kit.add(o); return o;};
   const tube=(pts,r=0.9)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],z))),48,r,10,false),cord);
@@ -394,18 +407,18 @@ function renderUI(rebuild){
   { let k=0; const chip=(arr)=>arr.map(id=>isFl(id)?`<span class="c fl" role="img" title="${cname(id)}" aria-label="${cname(id)}">${flowerSVG(COLORS[flColor(id)][1],32)}</span>`:`<span class="c" role="img" title="${cname(id)}" aria-label="${cname(id)}"><img src="img/${id}.png?v=4" alt=""></span>`).join("");
     const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
     const bd=h=>`<span class="bd" role="img" aria-label="기타 비즈" title="기타 비즈" style="background:${h}"></span>`;
-    $("strip").innerHTML=`<span class="ring" role="img" aria-label="O링" title="O링"></span>`+bd(COLORS[flF][1])+chip(front)+letters+chip(back)+`<span class="tail" role="img" aria-label="끈 매듭과 기타 비즈 2개" title="끈 매듭 · 기타 비즈 2개">${bd(COLORS[flB][1])}${bd(COLORS[flB][1])}</span>`; }
+    $("strip").innerHTML=`<span class="ring" role="img" aria-label="O링" title="O링"></span>`+bd(COLORS[flF][1])+chip(front)+letters+chip(back)+`<span class="tail" style="border-color:${CORDS[cordI][1]}" role="img" aria-label="끈 매듭과 기타 비즈 2개" title="끈 매듭 · 기타 비즈 2개">${bd(COLORS[flB][1])}${bd(COLORS[flB][1])}</span>`; }
   $("curInfo").textContent=p.n?`${cur+1}번째 글자 선택됨 · 색을 누르면 다음 글자로 넘어가요`:"";
   if(rebuild) build(p);
   if(rebuild && data && !fitted){fit("angle");fitted=true;}
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
   const charmName=cname(charm), flTxt=`맨 앞 ${COLORS[flF][0]} · 맨 뒤 ${COLORS[flB][0]}`;
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
-  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; $("sTotal").textContent=won(SET_PRICE);
+  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; $("sTotal").textContent=won(SET_PRICE);
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   let k2=0; const per=[]; p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  $("copyText").value=p.n?["[이름 키링 제작 키트 주문]","구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 최대 5, 기타 비즈 2~3",`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,"글자별 테두리 색:",...per,`키트 금액: ${won(SET_PRICE)}`].join("\n"):"";
+  $("copyText").value=p.n?["[이름 키링 제작 키트 주문]","구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 최대 5, 기타 비즈 2~3",`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,"글자별 테두리 색:",...per,`키트 금액: ${won(SET_PRICE)}`].join("\n"):"";
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
