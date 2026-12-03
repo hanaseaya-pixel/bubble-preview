@@ -345,7 +345,7 @@ function addKit(w){
   const bx=x0-1.2-R, ringC=bx-R-2-RR;
   bead(COLORS[flF][1],bx,0);
   add(new THREE.TorusGeometry(RR,1.3,18,64),smat(RING_HEX,{metalness:0.55,roughness:0.3}),ringC,0,z);
-  tube([[ringC+RR-1.2,0],[x1+2,0]]);
+  tube([[ringC+RR-1.2,0],[x0+1.5,0]]); tube([[x0,0],[x1+2,0]],0.9);
   // 오른쪽: 매듭 – 끈 꼬리 2갈래 – 기타 비즈 2개
   const kx=x1+2.6; add(new THREE.SphereGeometry(4.2,20,14),cord,kx,0,z);
   const tx=kx+13;
