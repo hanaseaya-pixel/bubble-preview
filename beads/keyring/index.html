@@ -90,6 +90,10 @@ header p{margin:0;color:var(--muted)}
 .sw{font:inherit;font-size:12.5px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 8px;cursor:pointer;text-align:left;line-height:1.25}
 .sw i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.swatches.dots{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.sw.dot{justify-content:center;padding:5px;aspect-ratio:1/1;border-radius:50%}
+.sw.dot i{width:24px;height:24px}
+.sw.dot[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
 .sum dt{color:var(--muted)}
@@ -157,11 +161,11 @@ header p{margin:0;color:var(--muted)}
         <p class="note" style="margin:-6px 0 10px">맨 앞과 맨 뒤에 꽃 비즈가 하나씩 들어가요 · 크기 <span id="flSz"></span> · 앞뒤 색을 따로 고를 수 있어요</p>
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="flIcoF" aria-hidden="true"></span><div><b>맨 앞 꽃</b><span class="note" id="flNameF"></span></div></div>
-          <div class="swatches" id="flSwF" role="group" aria-label="맨 앞 꽃 비즈 색"></div>
+          <div class="swatches dots" id="flSwF" role="group" aria-label="맨 앞 꽃 비즈 색"></div>
         </div>
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="flIcoB" aria-hidden="true"></span><div><b>맨 뒤 꽃</b><span class="note" id="flNameB"></span></div></div>
-          <div class="swatches" id="flSwB" role="group" aria-label="맨 뒤 꽃 비즈 색"></div>
+          <div class="swatches dots" id="flSwB" role="group" aria-label="맨 뒤 꽃 비즈 색"></div>
         </div>
         <p class="note" style="margin:8px 0 0">기타 비즈는 꽃 비즈와 같은 색으로 들어가요 · O링 쪽 1개는 맨 앞 꽃 색, 끈 끝 2개는 맨 뒤 꽃 색</p>
         <div class="flower-box">
@@ -255,7 +259,7 @@ function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
 syncSet();
 function renderFlower(){ $("flSz").textContent=szText("redflower");
   for(const [s,c] of [["F",flF],["B",flB]]){ $("flIco"+s).innerHTML=flowerSVG(COLORS[c][1],38); $("flName"+s).textContent=COLORS[c][0];
-    $("flSw"+s).innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" data-i="${i}" aria-pressed="${c===i}"><i style="background:${h}"></i>${n}</button>`).join(""); } }
+    $("flSw"+s).innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw dot" data-i="${i}" aria-pressed="${c===i}" title="${n}" aria-label="${n}"><i style="background:${h}"></i></button>`).join(""); } }
 function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><span class="sz">${szText(id)}</span><span class="pick">${charm===id?"선택됨":"선택"}</span></button>`).join(""); }
 $("flSwF").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flF=+b.dataset.i; syncSet(); renderFlower(); renderUI(true);});
 $("flSwB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flB=+b.dataset.i; syncSet(); renderFlower(); renderUI(true);});
