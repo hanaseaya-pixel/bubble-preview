@@ -200,10 +200,11 @@ header p{margin:0;color:var(--muted)}
         <p class="note">배송비 별도 · 키트 1개 기준 금액이에요 · 완성품 제작을 고르지 않으면 받으신 구성품으로 직접 꿰어 만드는 제작 키트예요 · O링 고리 색은 랜덤이에요 · 주문 후 5~7일 안에 보내 드려요.</p>
         <div class="setbox" id="optGuide" style="margin-top:10px"></div>
         <div class="row">
+          <button class="btn primary" type="button" id="toOrder" hidden>주문서에 바로 넣기</button>
           <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
-        <label class="note" for="copyText" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
+        <label class="note" for="copyText" id="copyNote" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
         <textarea class="copybox" id="copyText" readonly></textarea>
       </section>
     </div>
@@ -431,7 +432,18 @@ function renderUI(rebuild){
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   const per=N.segs.filter(g=>g.n).map(g=>`${g.label}: ${g.txt} (테두리 ${COLORS[g.c][0]})`);
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
+  ORD={text:p.n?[`[이름키링${asm?" 완성품제작":""}]`,N.segs.filter(g=>g.n).map(g=>`${g.txt}(${COLORS[g.c][0]})`).join(" + "),`참 ${charmName}`,`꽃 앞 ${COLORS[flF][0]}·뒤 ${COLORS[flB][0]}`,`끈 ${CORDS[cordI][0]}`,`${p.n}글자`,...(extra?[`비즈추가 ${extra}개`]:[]),`합계 ${won(total)}`].join(" / "):"",extra,asm};
   $("copyText").value=p.n?["[알파벳 이름 키링 제작 키트]"+(asm?" 완성품 제작요청":""),`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`비즈 추가: ${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
+}
+/* 쇼핑몰 주문서에 바로 넣기 (상세설명 안에서만) */
+let ORD={text:"",extra:0,asm:false}, ordTimer=0;
+if(EMBED){ const b=$("toOrder"); b.hidden=false; $("copy").classList.remove("primary");
+  $("copyNote").innerHTML="<b>주문서에 바로 넣기</b>를 누르면 옵션과 <b>배송 시 요청사항</b>이 자동으로 채워져요. 안 되면 <b>주문 내용 복사</b> 후 배송 시 요청사항에 붙여넣어 주세요.";
+  b.addEventListener("click",()=>{ if(!ORD.text){$("toast").textContent="이름을 먼저 넣어 주세요";return;}
+    try{parent.postMessage({bubbleOrder:ORD},"*");}catch(e){}
+    clearTimeout(ordTimer); ordTimer=setTimeout(()=>{$("toast").textContent="자동으로 못 넣었어요 · 복사해서 붙여넣어 주세요";},1500); });
+  window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(ordTimer);
+    $("toast").textContent=d.bubbleOrderDone?"주문서에 넣었어요":"자동으로 못 넣었어요 · 복사해서 붙여넣어 주세요"; setTimeout(()=>$("toast").textContent="",3000);});
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
