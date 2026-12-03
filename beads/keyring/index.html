@@ -236,13 +236,10 @@ const BASE_LETTERS = 5;       // 기본 포함 글자 수
 const EXTRA_PRICE = 500;      // 6글자부터 1글자당 추가
 const ASM_PRICE = 1000;       // 완성품 제작 요청
 const COLORS = [
-  ["메이플 레드","#B3262B"],["코랄 핑크","#F08A80"],["피치","#FDD4DA"],["번트 오렌지","#D2652D"],["핫 옐로우","#E7E54B"],
-  ["연노랑","#F6E7A1"],["sk스킨톤","#F1C8A8"],["밝은 나무색","#DDBB8A"],["연갈색","#C7A27C"],
-  ["밤색","#6E3B2A"],["다크 브라운","#4A2E1E"],["연녹색","#A8D58A"],["밀크 그린","#C9E3C1"],
-  ["민트 그린","#9ED9C3"],["소나무 녹색","#2F5D3A"],["아이스 블루","#A9D6E8"],["써니 블루","#3BA3E0"],
-  ["사파이어 블루","#1F4FA3"],["연보라색","#D6C6EC"],["라일락 퍼플","#B9A2D4"],["노블 퍼플","#5B3A8C"],
-  ["미드나잇 블랙","#1E1E22"],["흰색","#F4F4F0"],
+  ["코랄 핑크","#ECB7CD"],["라일락 퍼플","#9983BD"],["로얄 블루","#1F2D66"],["플럼","#934372"],["메이플 레드","#C43E3D"],
+  ["아몬드 크림","#EED97A"],["만다린","#F47B20"],["아이스 블루","#92B2E3"],["모스 그린","#86CB9A"],
 ];
+const FACE_HEX = "#F4F4F0";   // 글자 앞면(흰색 고정)
 const MAX = 8;
 const REF_H = 19.6;   // 글자 비즈 세로(mm)
 const GAP = 0.8;      // 비즈 사이 간격(mm)
@@ -250,7 +247,7 @@ const GAP = 0.8;      // 비즈 사이 간격(mm)
 const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
-let cur=0; const face=ci("흰색"); let lastColor=ci("라일락 퍼플");
+let cur=0; let lastColor=ci("라일락 퍼플");
 const CHARMS=[["flower","보라 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["star","별"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
 const isFl=id=>id.startsWith("fl:"); const flColor=id=>+id.slice(3);
 const CSIZE={"ribbon":["2.4","1.9","0.8"],"flower":["2.0","2.0","0.8"],"star":["2.3","2.1","0.8"],"bunny":["1.7","2.1","0.8"],"panda":["2.3","1.8","0.8"],"cloud":["2.6","1.7","0.8"],"mermaid_mint":["2.0","2.4","0.8"],"mermaid_pink":["2.0","2.4","0.8"],"dolphin":["2.8","2.2","0.8"],"seal":["2.0","2.2","0.8"],"clownfish":["3.0","2.2","0.8"],"redflower":["1.8","1.8","0.8"]};
@@ -276,7 +273,7 @@ $("flSwB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) 
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
-let colors=["연노랑","라일락 퍼플","아이스 블루","민트 그린","코랄 핑크"].map(ci);
+let colors=["아몬드 크림","라일락 퍼플","아이스 블루","모스 그린","코랄 핑크"].map(ci);
 
 function parse(raw){
   const lines=[[]]; const bad=new Set(); let n=0;
@@ -371,7 +368,7 @@ function build(p){
       const d=data.idx[k]; if(!d) continue; const w=d.size[0];
       const g=new THREE.Group();
       const mb=new THREE.Mesh(geo(k,"b"),mat(COLORS[colors[gi]??0][1])); mb.castShadow=true; g.add(mb);
-      const mf=new THREE.Mesh(geo(k,"f"),mat(COLORS[face][1])); mf.castShadow=true; g.add(mf);
+      const mf=new THREE.Mesh(geo(k,"f"),mat(FACE_HEX)); mf.castShadow=true; g.add(mf);
       g.userData={gi,cx:x+w/2,y:-li*LH,lift:0}; row.push(g); x+=w+GAP; gi++;
     }
     rows.push({row,w:Math.max(0,x-GAP)}); maxW=Math.max(maxW,x-GAP);
@@ -411,7 +408,7 @@ function renderUI(rebuild){
   const p=parse(txt.value);
   $("cnt").textContent=`${p.n} / ${MAX}자`;
   $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(p.n>=MAX&&txt.value.replace(/\s/g,"").length>MAX?`최대 ${MAX}글자까지예요`:""));
-  const fh=COLORS[face][1]; let gi=0, html="";
+  const fh=FACE_HEX; let gi=0, html="";
   p.lines.forEach((line,li)=>{
     if(li>0) html+=`<span class="gchip br" aria-hidden="true">줄바꿈</span>`;
     for(const k of line){ if(k===null) continue; const [n,h]=COLORS[colors[gi]];
