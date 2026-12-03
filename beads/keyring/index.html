@@ -433,7 +433,7 @@ function renderUI(rebuild){
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
   const charmName=cname(charm), flTxt=`맨 앞 ${COLORS[flF][0]} · 맨 뒤 ${COLORS[flB][0]}`;
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
-  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음 (5글자 이하)"; $("optGuide").innerHTML=`<span><strong>주문할 때 옵션을 이렇게 골라 주세요</strong><br>비즈추가수량: ${extra?extra+"개":"선택 안 함"} · 추가옵션: ${asm?"완성품 제작요청":"선택 안 함"}</span>`; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만드는 키트)"; $("sTotal").textContent=won(total);
+  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음 (5글자 이하)"; $("optGuide").innerHTML=`<span><strong>주문할 때 옵션을 이렇게 골라 주세요</strong><br>비즈추가수량: ${extra?extra+"개":"추가 없음(5글자 이하)"} · 추가옵션: ${asm?"완성품 제작요청":"선택 안 함"}</span>`; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만드는 키트)"; $("sTotal").textContent=won(total);
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   const per=N.segs.filter(g=>g.n).map(g=>`${g.label}: ${g.txt} (테두리 ${COLORS[g.c][0]})`);
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
@@ -459,8 +459,8 @@ $("cartBox").addEventListener("click",e=>{const b=e.target.closest(".cartDel"); 
 $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 먼저 넣어 주세요");return;} if(CART.length>=8){toastMsg("한 번에 9개까지 담을 수 있어요");return;}
   const it=curItem(); CART.push(it); tx.forEach(t=>t.value=""); renderUI(true); try{fit(view);}catch(e){} renderCart(); tx[0].focus({preventScroll:true});
   toastMsg(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 이름을 넣어 주세요`,5000); });
-if(EMBED){ const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 선택하기"; $("copy").hidden=true;
-  $("copyNote").innerHTML="<b>주문 내용 복사 + 옵션 선택하기</b>를 누르면 옵션이 자동으로 골라지고 주문 내용이 복사돼요. <b>구매하기</b>를 누른 뒤 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요. 여러 개 주문할 때는 <b>＋ 하나 더 담기</b>로 하나씩 담은 뒤 눌러 주세요.";
+if(EMBED){ const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 적용"; $("copy").hidden=true;
+  $("copyNote").innerHTML="<b>주문 내용 복사 + 옵션 적용</b>을 누르면 옵션이 자동으로 적용되고 주문 내용이 복사돼요. <b>구매하기</b>를 누른 뒤 주문서의 <b>배송 시 요청사항(비고란)</b>에 꼭 붙여넣어 주세요. 여러 개 주문할 때는 <b>＋ 하나 더 담기</b>로 하나씩 담은 뒤 눌러 주세요.";
   let copied=false, lastText="";
   const say=toastMsg;
   const showText=()=>{const c=$("copyText"); c.value=lastText; c.focus(); c.select();};
@@ -471,7 +471,7 @@ if(EMBED){ const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 �
     try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
   window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(ordTimer);
     if(d.bubbleOrderDone) say("옵션과 배송 시 요청사항에 넣었어요",4000);
-    else if(d.picked) say(copied?"옵션을 골랐고 주문 내용도 복사했어요 · 구매하기 → 배송 시 요청사항에 붙여넣어 주세요":"옵션을 골랐어요 · 아래 주문 내용을 복사해서 구매하기 → 배송 시 요청사항에 붙여넣어 주세요",8000);
+    else if(d.picked) say(copied?"옵션을 적용하고 주문 내용도 복사했어요 · 구매하기 → 배송 시 요청사항(비고란)에 붙여넣어 주세요":"옵션을 적용했어요 · 아래 주문 내용을 복사해서 구매하기 → 배송 시 요청사항에 붙여넣어 주세요",8000);
     else say(copied?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"옵션은 직접 고르고, 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);});
 }
 $("copy").addEventListener("click",()=>{const its=allItems(); const t=its.length?packLong(its):""; if(!t){toastMsg("이름을 먼저 넣어 주세요");return;}
