@@ -37,14 +37,16 @@ header p{margin:0;color:var(--muted)}
 .view-btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
-.btn:focus-visible,.sw:focus-visible,.gchip:focus-visible,.opt:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.sw:focus-visible,.gchip:focus-visible,.opt:focus-visible,.ccard:focus-visible,#txt:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .note{font-size:12.5px;color:var(--muted);margin:0}
 .steps{display:flex;flex-direction:column;gap:14px}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .step h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 12px;font-weight:700}
 .step h2 .n{font-family:var(--display);font-weight:400;color:var(--accent);font-size:18px;letter-spacing:.04em}
-textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:84px}
+#txt{width:100%;font:inherit;font-size:22px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.setbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
+.setbox b{font-family:var(--display);font-weight:400;font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
 .hint{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
 .hint .bad{color:var(--warn)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -53,7 +55,11 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 .opt span{font-size:12.5px;color:var(--muted)}
 .opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:520px;overflow:auto;padding:2px}
-.ccard{border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--bg);min-width:0}
+.ccard{font:inherit;color:var(--ink);text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--bg);min-width:0}
+.ccard:hover{border-color:var(--accent)}
+.ccard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:#fff}
+.ccard .pick{font-size:12px;text-align:center;border-radius:999px;padding:3px 0;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+.ccard[aria-pressed="true"] .pick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .ccard img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:9px}
 .ccard b{font-size:12.5px;line-height:1.25}
 .ccard .sz,.flower-head .sz{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
@@ -67,10 +73,10 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 .fl-add{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .fl-add button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 0;cursor:pointer}
 .fl-add button:hover{border-color:var(--accent);color:var(--accent)}
-.strip .fl{width:40px;height:40px;border-radius:50%;border:none;padding:0;cursor:pointer;background:#fff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
+.strip .fl{width:40px;height:40px;border-radius:50%;border:none;padding:0;background:#fff;box-shadow:0 0 0 1px var(--line);display:grid;place-items:center}
 .strip-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}
-.strip .c{width:40px;height:40px;border-radius:50%;overflow:hidden;border:none;padding:0;cursor:pointer;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.strip .c{width:40px;height:40px;border-radius:50%;overflow:hidden;border:none;padding:0;background:#fff;box-shadow:0 0 0 1px var(--line)}
 .strip .c img{width:100%;height:100%;object-fit:cover;display:block}
 .strip .l{font-family:var(--display);font-size:20px;line-height:1;min-width:30px;height:38px;display:grid;place-items:center;background:#F4F4F0;border:4px solid;border-radius:9px;color:#262230}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -109,7 +115,7 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 <div class="wrap">
   <header>
     <h1>이름 키링 만들기</h1>
-    <p>참 비즈를 고르고 이름을 입력한 뒤, 글자마다 테두리 색을 골라 보세요.</p>
+    <p>꽃 비즈 2개 + 캐릭터 참 1개 + 알파벳 최대 5글자 세트 · 4,500원</p>
   </header>
 
   <figure class="real"><img src="keyrings.jpg" width="901" height="1600" alt="알파벳 비즈와 참 비즈로 만든 이름 키링들. 흰 글자에 파스텔 테두리, 판다·인어·꽃 참이 함께 꿰어져 있어요."><figcaption>실물 사진 · 알파벳 비즈와 참 비즈로 만든 이름 키링</figcaption></figure>
@@ -124,31 +130,40 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
         <button class="btn" type="button" id="vAngle">비스듬히</button>
         <button class="btn" type="button" id="vTop">위에서</button>
       </div>
-      <div class="strip-box"><b>키링 구성</b><div class="strip" id="strip" aria-label="키링 구성 순서"></div><p class="note">참을 누르면 빠져요 · 왼쪽부터 꿰는 순서예요</p></div>
+      <div class="strip-box"><b>키링 구성</b><div class="strip" id="strip" aria-label="키링 구성 순서"></div><p class="note">왼쪽부터 꿰는 순서예요 · 꽃 – 참 – 이름 – 꽃 순서는 고정이에요</p></div>
       <p class="note">글자 비즈 크기: 세로 약 2.0cm · 가로 1.2~2.4cm (글자마다 달라요) · 두께 0.8cm · 앞면 글자는 흰색, 테두리는 고른 색으로 출력해요.<br>모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
     </div>
 
     <div class="steps">
       <section class="step">
-        <h2><span class="n">01</span>문구 입력</h2>
-        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 숫자 · 공백 · 줄바꿈</label>
-        <textarea id="txt" rows="2" spellcheck="false" autocomplete="off">JIWOO</textarea>
-        <div class="hint"><span id="cnt">0 / 30자</span><span id="bad" class="bad"></span></div>
+        <h2><span class="n">01</span>이름 입력</h2>
+        <div class="setbox"><span>세트 구성: 꽃 비즈 + 캐릭터 참 1개 + 알파벳 1~5글자 + 꽃 비즈</span><b>4,500원</b></div>
+        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 숫자, 최대 5글자 (1~5글자 모두 같은 가격이에요)</label>
+        <input id="txt" type="text" value="JIWOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+        <div class="hint"><span id="cnt">0 / 5자</span><span id="bad" class="bad"></span></div>
       </section>
 
       <section class="step">
-        <h2><span class="n">02</span>참 비즈 고르기</h2>
-        <p class="note" style="margin:-6px 0 10px">개당 1,000원 · 크기는 가로 × 세로, 두께는 모두 0.8cm · 색상은 사진 그대로 · 이름 앞이나 뒤에 달 수 있어요</p>
-        <div class="cgrid" id="cgrid"></div>
+        <h2><span class="n">02</span>캐릭터 참 고르기 <span class="note" style="font-weight:400">1개</span></h2>
+        <p class="note" style="margin:-6px 0 10px">맨 앞 꽃 비즈 바로 뒤에 달려요 · 크기는 가로 × 세로, 두께는 모두 0.8cm · 색상은 사진 그대로예요</p>
+        <div class="cgrid" id="cgrid" role="group" aria-label="캐릭터 참 선택"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">03</span>꽃 비즈 색</h2>
+        <p class="note" style="margin:-6px 0 10px">맨 앞과 맨 뒤에 꽃 비즈가 하나씩 들어가요 · 크기 <span id="flSz"></span> · 앞뒤 색을 따로 고를 수 있어요</p>
         <div class="flower-box">
-          <div class="flower-head"><span class="flower-ico" id="flIco" aria-hidden="true"></span><div><b>꽃 비즈</b><span class="sz" id="flSz"></span><span class="note">색상을 골라 달 수 있어요 · 개당 400원 (글자와 같아요)</span></div></div>
-          <div class="swatches" id="flSw" role="group" aria-label="꽃 비즈 색"></div>
-          <div class="add fl-add"><button type="button" id="flFront">앞에 +</button><button type="button" id="flBack">뒤에 +</button></div>
+          <div class="flower-head"><span class="flower-ico" id="flIcoF" aria-hidden="true"></span><div><b>맨 앞 꽃</b><span class="note" id="flNameF"></span></div></div>
+          <div class="swatches" id="flSwF" role="group" aria-label="맨 앞 꽃 비즈 색"></div>
+        </div>
+        <div class="flower-box">
+          <div class="flower-head"><span class="flower-ico" id="flIcoB" aria-hidden="true"></span><div><b>맨 뒤 꽃</b><span class="note" id="flNameB"></span></div></div>
+          <div class="swatches" id="flSwB" role="group" aria-label="맨 뒤 꽃 비즈 색"></div>
         </div>
       </section>
 
       <section class="step">
-        <h2><span class="n">03</span>글자별 테두리 색</h2>
+        <h2><span class="n">04</span>글자별 테두리 색</h2>
         <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
         <div class="swatches" id="swatches" role="group" aria-label="테두리 색"></div>
         <div class="row">
@@ -158,14 +173,14 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
       </section>
 
       <section class="step">
-        <h2><span class="n">04</span>주문 내용</h2>
+        <h2><span class="n">05</span>주문 내용</h2>
         <dl class="sum">
-          <dt>문구</dt><dd id="sText">—</dd>
-          <dt>알파벳</dt><dd id="sQty">—</dd>
-          <dt>참 비즈</dt><dd id="sCharm">—</dd>
+          <dt>이름</dt><dd id="sText">—</dd>
+          <dt>캐릭터 참</dt><dd id="sCharm">—</dd>
+          <dt>꽃 비즈</dt><dd id="sFlower">—</dd>
         </dl>
-        <div class="total"><span>예상 금액</span><b id="sTotal">0원</b></div>
-        <p class="note">배송비 별도 · 알파벳은 공백을 뺀 글자 1개씩, 참 비즈는 고른 개수만큼 제작돼요.</p>
+        <div class="total"><span>세트 금액</span><b id="sTotal">4,500원</b></div>
+        <p class="note">배송비 별도 · 키링 1개 기준 금액이에요.</p>
         <div class="row">
           <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
           <span class="toast" id="toast" role="status"></span>
@@ -194,7 +209,7 @@ if(EMBED){
   window.addEventListener("message",e=>{const d=e.data; if(!d||typeof d.bubbleScroll!=="number") return; scrollTop=d.bubbleScroll; if(!raf) raf=requestAnimationFrame(follow);});
 }
 /* ===== 가게에서 바꾸는 설정 ===== */
-const PRICE = 400;            // 글자 1개
+const SET_PRICE = 4500;       // 세트 가격 (꽃 2 + 참 1 + 알파벳 최대 5글자)
 const COLORS = [
   ["메이플 레드","#B3262B"],["코랄 핑크","#F08A80"],["피치","#FDD4DA"],["번트 오렌지","#D2652D"],["핫 옐로우","#E7E54B"],
   ["연노랑","#F6E7A1"],["sk스킨톤","#F1C8A8"],["밝은 나무색","#DDBB8A"],["연갈색","#C7A27C"],
@@ -203,7 +218,7 @@ const COLORS = [
   ["사파이어 블루","#1F4FA3"],["연보라색","#D6C6EC"],["라일락 퍼플","#B9A2D4"],["노블 퍼플","#5B3A8C"],
   ["미드나잇 블랙","#1E1E22"],["흰색","#F4F4F0"],
 ];
-const MAX = 30;
+const MAX = 5;
 const REF_H = 19.6;   // 글자 비즈 세로(mm)
 const GAP = 0.8;      // 비즈 사이 간격(mm)
 /* ============================== */
@@ -211,33 +226,31 @@ const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
 let cur=0; const face=ci("흰색"); let lastColor=ci("라일락 퍼플");
-const CHARM_PRICE=1000; const FLOWER_PRICE=400;
 const CHARMS=[["flower","보라 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["star","별"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
 const isFl=id=>id.startsWith("fl:"); const flColor=id=>+id.slice(3);
 const CSIZE={"ribbon":["2.4","1.9","0.8"],"flower":["2.0","2.0","0.8"],"star":["2.3","2.1","0.8"],"bunny":["1.7","2.1","0.8"],"panda":["2.3","1.8","0.8"],"cloud":["2.6","1.7","0.8"],"mermaid_mint":["2.0","2.4","0.8"],"mermaid_pink":["2.0","2.4","0.8"],"dolphin":["2.8","2.2","0.8"],"seal":["2.0","2.2","0.8"],"clownfish":["3.0","2.2","0.8"],"redflower":["1.8","1.8","0.8"]};
 const szText=id=>{const z=CSIZE[id]; return z?`${z[0]} × ${z[1]}cm`:"";};
 const cname=id=>isFl(id)?`꽃 (${COLORS[flColor(id)][0]})`:(CHARMS.find(c=>c[0]===id)||[0,id])[1];
 const flowerSVG=(hex,size)=>`<svg width="${size}" height="${size}" viewBox="-12 -12 24 24">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos((a-90)*Math.PI/180)*5.6).toFixed(2)}" cy="${(Math.sin((a-90)*Math.PI/180)*5.6).toFixed(2)}" r="5" fill="${hex}"/>`).join("")}<circle r="4.6" fill="${hex}"/><circle r="2.2" fill="#fff" stroke="rgba(0,0,0,.15)" stroke-width=".5"/></svg>`;
-let flowerColor=ci("코랄 핑크");
-function renderFlower(){ $("flSz").textContent=szText("redflower"); $("flIco").innerHTML=flowerSVG(COLORS[flowerColor][1],38);
-  $("flSw").innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" data-i="${i}" aria-pressed="${flowerColor===i}"><i style="background:${h}"></i>${n}</button>`).join(""); }
-let front=["fl:"+ci("코랄 핑크"),"panda"], back=["fl:"+ci("라일락 퍼플")];
-$("cgrid").innerHTML=CHARMS.map(([id,n])=>`<div class="ccard"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><span class="sz">${szText(id)}</span><div class="add"><button type="button" data-id="${id}" data-pos="f" aria-label="${n} 이름 앞에 달기">앞에 +</button><button type="button" data-id="${id}" data-pos="b" aria-label="${n} 이름 뒤에 달기">뒤에 +</button></div></div>`).join("");
-$("flSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flowerColor=+b.dataset.i; renderFlower();});
-// 꽃 비즈는 항상 맨 앞(앞쪽) / 맨 뒤(뒤쪽)에 오도록 정렬
-function edges(){ front=[...front.filter(isFl),...front.filter(x=>!isFl(x))]; back=[...back.filter(x=>!isFl(x)),...back.filter(isFl)]; }
-$("flFront").addEventListener("click",()=>{front.unshift("fl:"+flowerColor); edges(); renderUI(true); fit(view);});
-$("flBack").addEventListener("click",()=>{back.push("fl:"+flowerColor); edges(); renderUI(true); fit(view);});
-renderFlower();
-$("cgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-id]"); if(!b) return; (b.dataset.pos==="f"?front:back).push(b.dataset.id); edges(); renderUI(true); fit(view);});
-$("strip").addEventListener("click",e=>{const b=e.target.closest(".c"); if(!b) return; (b.dataset.pos==="f"?front:back).splice(+b.dataset.i,1); renderUI(true); fit(view);});
+/* 세트 구성: [맨 앞 꽃] [캐릭터 참 1개] [알파벳 1~5] [맨 뒤 꽃] — 순서 고정 */
+let flF=ci("코랄 핑크"), flB=ci("라일락 퍼플"), charm="panda";
+let front=[], back=[];
+function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
+syncSet();
+function renderFlower(){ $("flSz").textContent=szText("redflower");
+  for(const [s,c] of [["F",flF],["B",flB]]){ $("flIco"+s).innerHTML=flowerSVG(COLORS[c][1],38); $("flName"+s).textContent=COLORS[c][0];
+    $("flSw"+s).innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" data-i="${i}" aria-pressed="${c===i}"><i style="background:${h}"></i>${n}</button>`).join(""); } }
+function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=4" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><span class="sz">${szText(id)}</span><span class="pick">${charm===id?"선택됨":"선택"}</span></button>`).join(""); }
+$("flSwF").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flF=+b.dataset.i; syncSet(); renderFlower(); renderUI(true);});
+$("flSwB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; flB=+b.dataset.i; syncSet(); renderFlower(); renderUI(true);});
+$("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
+renderFlower(); renderCharms();
 let colors=["연노랑","라일락 퍼플","아이스 블루","민트 그린","코랄 핑크"].map(ci);
 
 function parse(raw){
   const lines=[[]]; const bad=new Set(); let n=0;
   for(const ch of raw.toUpperCase()){
-    if(ch==="\n"){ if(lines.length<4) lines.push([]); continue; }
-    if(ch===" "||ch==="　"){ lines[lines.length-1].push(null); continue; }
+    if(ch==="\n"||ch==="\r"||ch===" "||ch==="　") continue;   // 세트는 한 줄 · 공백 없이
     if(!/[A-Z0-9]/.test(ch)){ bad.add(ch); continue; }
     if(n>=MAX) continue;
     lines[lines.length-1].push(ch); n++;
@@ -331,6 +344,7 @@ function pick(e){
 
 /* ---------- UI ---------- */
 const txt=$("txt");
+txt.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();txt.blur();}});
 const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
 const swHTML=(sel,prefix)=>COLORS.map(([n,h],i)=>`<button type="button" class="sw" id="${prefix}${i}" data-i="${i}" aria-pressed="${sel===i}"><i style="background:${h}"></i>${n}</button>`).join("");
 $("swatches").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; const i=+b.dataset.i; lastColor=i; const p=parse(txt.value); if(!p.n) return; colors[cur]=i; if(cur<p.n-1) cur++; renderUI(true);});
@@ -340,7 +354,7 @@ txt.addEventListener("input",()=>{const p=parse(txt.value); while(colors.length<
 function renderUI(rebuild){
   const p=parse(txt.value);
   $("cnt").textContent=`${p.n} / ${MAX}자`;
-  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(p.n>=MAX?`최대 ${MAX}자까지예요`:"");
+  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(p.n>=MAX&&txt.value.replace(/\s/g,"").length>MAX?`최대 ${MAX}글자까지예요`:""));
   const fh=COLORS[face][1]; let gi=0, html="";
   p.lines.forEach((line,li)=>{
     if(li>0) html+=`<span class="gchip br" aria-hidden="true">줄바꿈</span>`;
@@ -349,20 +363,20 @@ function renderUI(rebuild){
   });
   $("gchips").innerHTML=html||`<span class="note">문구를 먼저 입력해 주세요.</span>`;
   $("swatches").innerHTML=swHTML(colors[cur],"sw");
-  { let k=0; const chip=(arr,pos)=>arr.map((id,i)=>isFl(id)?`<button type="button" class="c fl" data-pos="${pos}" data-i="${i}" title="${cname(id)} 빼기" aria-label="${cname(id)} 빼기">${flowerSVG(COLORS[flColor(id)][1],32)}</button>`:`<button type="button" class="c" data-pos="${pos}" data-i="${i}" title="${cname(id)} 빼기" aria-label="${cname(id)} 빼기"><img src="img/${id}.png?v=4" alt=""></button>`).join("");
+  { let k=0; const chip=(arr)=>arr.map(id=>isFl(id)?`<span class="c fl" role="img" title="${cname(id)}" aria-label="${cname(id)}">${flowerSVG(COLORS[flColor(id)][1],32)}</span>`:`<span class="c" role="img" title="${cname(id)}" aria-label="${cname(id)}"><img src="img/${id}.png?v=4" alt=""></span>`).join("");
     const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
-    $("strip").innerHTML=chip(front,"f")+letters+chip(back,"b"); }
+    $("strip").innerHTML=chip(front)+letters+chip(back); }
   $("curInfo").textContent=p.n?`${cur+1}번째 글자 선택됨 · 색을 누르면 다음 글자로 넘어가요`:"";
   if(rebuild) build(p);
   if(rebuild && data && !fitted){fit("angle");fitted=true;}
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
-  const all=[...front,...back], nf=all.filter(isFl).length, nc=all.length-nf, total=p.n*PRICE+nc*CHARM_PRICE+nf*FLOWER_PRICE;
-  $("sText").textContent=textOut||"—"; $("sQty").textContent=`${p.n}개 (글자당 ${won(PRICE)})`;
-  $("sCharm").textContent=[nc?`참 ${nc}개 × ${won(CHARM_PRICE)}`:"",nf?`꽃 ${nf}개 × ${won(FLOWER_PRICE)}`:""].filter(Boolean).join(" · ")||"없음"; $("sTotal").textContent=won(total);
-  $("hud").textContent=p.n?`${p.n}글자 · 참 ${nc+nf}개`:"—";
+  const charmName=cname(charm), flTxt=`맨 앞 ${COLORS[flF][0]} · 맨 뒤 ${COLORS[flB][0]}`;
+  $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
+  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; $("sTotal").textContent=won(SET_PRICE);
+  $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   let k2=0; const per=[]; p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  $("copyText").value=(p.n||nc||nf)?["[이름 키링 주문]",`구성 순서: ${order}`,`알파벳: ${p.n}개 × ${won(PRICE)} = ${won(p.n*PRICE)} (앞면 흰색)`,"글자별 테두리 색:",...per,...(nc?[`참 비즈: ${nc}개 × ${won(CHARM_PRICE)} = ${won(nc*CHARM_PRICE)}`]:[]),...(nf?[`꽃 비즈: ${nf}개 × ${won(FLOWER_PRICE)} = ${won(nf*FLOWER_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
+  $("copyText").value=p.n?["[이름 키링 세트 주문]",`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,"글자별 테두리 색:",...per,`세트 금액: ${won(SET_PRICE)}`].join("\n"):"";
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
