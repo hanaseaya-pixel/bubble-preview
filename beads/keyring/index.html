@@ -149,9 +149,9 @@ header p{margin:0;color:var(--muted)}
       <section class="step">
         <h2><span class="n">01</span>이름 입력</h2>
         <div class="setbox"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">6글자부터 1글자당 +500원 · 완성품 제작 요청 +1,000원 (선택)</span></span><b>4,500원</b></div>
-        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 숫자 · 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 10글자)</label>
+        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 숫자 · 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 8글자)</label>
         <input id="txt" type="text" value="JIWOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
-        <div class="hint"><span id="cnt">0 / 10자</span><span id="bad" class="bad"></span></div>
+        <div class="hint"><span id="cnt">0 / 8자</span><span id="bad" class="bad"></span></div>
       </section>
 
       <section class="step">
@@ -243,7 +243,7 @@ const COLORS = [
   ["사파이어 블루","#1F4FA3"],["연보라색","#D6C6EC"],["라일락 퍼플","#B9A2D4"],["노블 퍼플","#5B3A8C"],
   ["미드나잇 블랙","#1E1E22"],["흰색","#F4F4F0"],
 ];
-const MAX = 10;
+const MAX = 8;
 const REF_H = 19.6;   // 글자 비즈 세로(mm)
 const GAP = 0.8;      // 비즈 사이 간격(mm)
 /* ============================== */
