@@ -313,7 +313,7 @@ function initThree(){
   new ResizeObserver(resize).observe(stage); resize();
   renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
   renderer.domElement.addEventListener("pointerup",pick);
-  (function loop(){controls.update();for(const g of meshes){const t=g.userData.gi===cur?3:0;g.userData.lift+=(t-g.userData.lift)*0.2;g.position.z=g.userData.lift;}renderer.render(scene,camera);requestAnimationFrame(loop)})();
+  (function loop(){controls.update();for(const g of meshes){const t=(cur>=0&&g.userData.gi===cur)?3:0;g.userData.lift+=(t-g.userData.lift)*0.2;g.position.z=g.userData.lift;}renderer.render(scene,camera);requestAnimationFrame(loop)})();
 }
 function resize(){const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h||!renderer) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();}
 function geo(key,part){
@@ -339,15 +339,15 @@ function addKit(w){
   const x0=-w/2, x1=w/2, z=4, R=3.4, RR=10, cord=smat(CORDS[cordI][1],{roughness:0.9});
   const kit=new THREE.Group();
   const add=(geo,m,x=0,y=0,zz=0)=>{const o=new THREE.Mesh(geo,m); o.position.set(x,y,zz); o.castShadow=true; o.userData.own=1; kit.add(o); return o;};
-  const tube=(pts,r=2.7)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],z))),48,r,10,false),cord);
+  const tube=(pts,r=2.2)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],z))),48,r,10,false),cord);
   const bead=(hex,x,y)=>add(new THREE.SphereGeometry(R,28,18),smat(hex),x,y,z);
   // 왼쪽: O링 – 끈 – 기타 비즈
   const bx=x0-1.2-R, ringC=bx-R-2-RR;
   bead(COLORS[flF][1],bx,0);
   add(new THREE.TorusGeometry(RR,1.3,18,64),smat(RING_HEX,{metalness:0.55,roughness:0.3}),ringC,0,z);
-  tube([[ringC+RR-1.2,0],[x0+1.5,0]]); tube([[x0,0],[x1+2,0]],0.9);
+  tube([[ringC+RR-1.2,0],[x1+2,0]]);
   // 오른쪽: 매듭 – 끈 꼬리 2갈래 – 기타 비즈 2개
-  const kx=x1+2.6; add(new THREE.SphereGeometry(4.2,20,14),cord,kx,0,z);
+  const kx=x1+2.6; add(new THREE.SphereGeometry(3.6,20,14),cord,kx,0,z);
   const tx=kx+13;
   tube([[kx,0],[kx+6,-2.2],[tx,-5.5]]); tube([[kx,0],[kx+6,1.6],[tx,4]]);
   bead(COLORS[flB][1],tx+R*0.85,-6.4); bead(COLORS[flB][1],tx+R*0.85,4.8);
