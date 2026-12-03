@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>이름 키링 만들기</title>
+<title>알파벳 이름 키링 제작 키트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -133,8 +133,8 @@ header p{margin:0;color:var(--muted)}
 <body>
 <div class="wrap">
   <header>
-    <h1>이름 키링 제작 키트</h1>
-    <p>O링 · 끈 · 캐릭터 참 1 · 꽃 비즈 2 · 알파벳 5 · 기타 비즈 2~3개 · 4,500원 (글자 추가 +500원)</p>
+    <h1>알파벳 이름 키링 제작 키트</h1>
+    <p>O링 · 끈 · 캐릭터 참 1 · 꽃 비즈 2 · 알파벳 5 · 기타 비즈 2~3개 · 4,500원 (비즈 추가 개당 +500원)</p>
   </header>
 
   <figure class="real"><img src="keyrings.jpg" width="901" height="1600" alt="알파벳 비즈와 참 비즈로 만든 이름 키링들. 흰 글자에 파스텔 테두리, 판다·인어·꽃 참이 함께 꿰어져 있어요."><figcaption>실물 사진 · 알파벳 비즈와 참 비즈로 만든 이름 키링</figcaption></figure>
@@ -157,8 +157,8 @@ header p{margin:0;color:var(--muted)}
     <div class="steps">
       <section class="step">
         <h2><span class="n">01</span>이름 · 글자 색</h2>
-        <div class="setbox"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">6글자부터 1글자당 +500원 · 완성품 제작 요청 +1,000원 (선택)</span></span><b>4,500원</b></div>
-        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 세 칸을 합쳐 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 8글자) · 칸마다 테두리 색은 한 가지예요</p>
+        <div class="setbox"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">비즈 추가 1~3개 (개당 +500원, 6~8글자) · 완성품 제작요청 +1,000원 (선택)<br>O링 고리 색은 랜덤으로 보내 드려요 · 주문 후 5~7일 안에 제작해서 보내 드려요</span></span><b>4,500원</b></div>
+        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 세 칸을 합쳐 5글자까지 기본 가격, 6글자부터 비즈 추가 1개당 +500원 (최대 8글자) · 칸마다 테두리 색은 한 가지예요</p>
         <div id="nameBoxes"></div>
         <div class="hint"><span id="cnt">0 / 8자</span><span id="bad" class="bad"></span></div>
       </section>
@@ -189,7 +189,7 @@ header p{margin:0;color:var(--muted)}
 
       <section class="step">
         <h2><span class="n">04</span>주문 내용</h2>
-        <label class="optbox"><input type="checkbox" id="asm"><span><b>완성품 제작 요청 +1,000원</b><span class="note">선택 사항 · 직접 꿰지 않고, 다 만든 완성품으로 받아요</span></span></label>
+        <label class="optbox"><input type="checkbox" id="asm"><span><b>완성품 제작요청 +1,000원</b><span class="note">선택 사항 · 직접 꿰지 않고, 다 만든 완성품으로 받아요</span></span></label>
         <dl class="sum">
           <dt>구성품</dt><dd>O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 5, 기타 비즈 2~3</dd>
           <dt>이름</dt><dd id="sText">—</dd>
@@ -197,16 +197,17 @@ header p{margin:0;color:var(--muted)}
           <dt>꽃 비즈</dt><dd id="sFlower">—</dd>
           <dt>기타 비즈</dt><dd id="sBead">—</dd>
           <dt>끈</dt><dd id="sCord">—</dd>
-          <dt>추가 글자</dt><dd id="sExtra">—</dd>
+          <dt>비즈 추가</dt><dd id="sExtra">—</dd>
           <dt>완성품 제작</dt><dd id="sAsm">—</dd>
         </dl>
         <div class="total"><span>예상 금액</span><b id="sTotal">4,500원</b></div>
-        <p class="note">배송비 별도 · 키트 1개 기준 금액이에요 · 완성품 제작을 고르지 않으면 받으신 구성품으로 직접 꿰어 만드는 제작 키트예요.</p>
+        <p class="note">배송비 별도 · 키트 1개 기준 금액이에요 · 완성품 제작을 고르지 않으면 받으신 구성품으로 직접 꿰어 만드는 제작 키트예요 · O링 고리 색은 랜덤이에요 · 주문 후 5~7일 안에 보내 드려요.</p>
+        <div class="setbox" id="optGuide" style="margin-top:10px"></div>
         <div class="row">
           <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
-        <label class="note" for="copyText" style="display:block;margin-top:10px">복사한 내용을 주문서의 배송메모나 요청사항에 붙여넣어 주세요.</label>
+        <label class="note" for="copyText" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
         <textarea class="copybox" id="copyText" readonly></textarea>
       </section>
     </div>
@@ -430,11 +431,11 @@ function renderUI(rebuild){
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
   const charmName=cname(charm), flTxt=`맨 앞 ${COLORS[flF][0]} · 맨 뒤 ${COLORS[flB][0]}`;
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
-  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음"; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만들기)"; $("sTotal").textContent=won(total);
+  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음 (5글자 이하)"; $("optGuide").innerHTML=`<span><strong>주문할 때 옵션을 이렇게 골라 주세요</strong><br>비즈추가수량: ${extra?extra+"개":"선택 안 함"} · 추가옵션: ${asm?"완성품 제작요청":"선택 안 함"}</span>`; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만드는 키트)"; $("sTotal").textContent=won(total);
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   const per=N.segs.filter(g=>g.n).map(g=>`${g.label}: ${g.txt} (테두리 ${COLORS[g.c][0]})`);
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  $("copyText").value=p.n?[asm?"[이름 키링 완성품 주문]":"[이름 키링 제작 키트 주문]",`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`추가 글자: ${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작 요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
+  $("copyText").value=p.n?["[알파벳 이름 키링 제작 키트]"+(asm?" 완성품 제작요청":""),`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`비즈 추가: ${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
