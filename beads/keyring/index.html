@@ -152,17 +152,8 @@ header p{margin:0;color:var(--muted)}
       <section class="step">
         <h2><span class="n">01</span>이름 · 글자 색</h2>
         <div class="setbox"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">6글자부터 1글자당 +500원 · 완성품 제작 요청 +1,000원 (선택)</span></span><b>4,500원</b></div>
-        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 앞뒤 칸을 합쳐 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 8글자) · 칸마다 테두리 색은 한 가지예요</p>
-        <div class="namebox">
-          <label for="txtA" class="nlab"><b>앞 글자</b><span class="note" id="nameA"></span></label>
-          <input id="txtA" class="nin" type="text" value="JI" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="next">
-          <div class="swatches dots" id="swA" role="group" aria-label="앞 글자 테두리 색"></div>
-        </div>
-        <div class="namebox">
-          <label for="txtB" class="nlab"><b>뒤 글자</b><span class="note" id="nameB"></span><span class="note">· 비워 둬도 돼요</span></label>
-          <input id="txtB" class="nin" type="text" value="WOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
-          <div class="swatches dots" id="swB" role="group" aria-label="뒤 글자 테두리 색"></div>
-        </div>
+        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 세 칸을 합쳐 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 8글자) · 칸마다 테두리 색은 한 가지예요</p>
+        <div id="nameBoxes"></div>
         <div class="hint"><span id="cnt">0 / 8자</span><span id="bad" class="bad"></span></div>
       </section>
 
@@ -275,7 +266,8 @@ $("flSwB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) 
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
-let cA=ci("모스 그린"), cB=ci("만다린"), colors=[];
+const SEG=[{label:"첫째 칸",val:"JI",c:ci("모스 그린")},{label:"둘째 칸",val:"WOO",c:ci("만다린")},{label:"셋째 칸",val:"",c:ci("라일락 퍼플")}];
+let colors=[];
 
 function parse(raw){
   const lines=[[]]; const bad=new Set(); let n=0;
@@ -397,28 +389,32 @@ function pick(e){
 }
 
 /* ---------- UI ---------- */
-const txtA=$("txtA"), txtB=$("txtB");
+$("nameBoxes").innerHTML=SEG.map((g,i)=>`<div class="namebox">
+  <label for="txt${i}" class="nlab"><b>${g.label}</b><span class="note" id="cname${i}"></span>${i?'<span class="note">· 비워 둬도 돼요</span>':''}</label>
+  <input id="txt${i}" class="nin" type="text" value="${g.val}" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="${i<SEG.length-1?"next":"done"}">
+  <div class="swatches dots" id="sw${i}" data-seg="${i}" role="group" aria-label="${g.label} 테두리 색"></div>
+</div>`).join("");
+const tx=SEG.map((g,i)=>$("txt"+i));
 $("asm").addEventListener("change",()=>renderUI(false));
-for(const t of [txtA,txtB]){
-  t.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); if(t===txtA) txtB.focus(); else t.blur();}});
+tx.forEach((t,i)=>{
+  t.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); if(tx[i+1]) tx[i+1].focus(); else t.blur();}});
   t.addEventListener("input",()=>{renderUI(true); fit(view);});
-}
+});
 const swHTML=(sel,prefix)=>COLORS.map(([n,h],i)=>`<button type="button" class="sw dot" id="${prefix}${i}" data-i="${i}" aria-pressed="${sel===i}" title="${n}" aria-label="${n}"><i style="background:${h}"></i></button>`).join("");
-$("swA").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cA=+b.dataset.i; renderUI(true);});
-$("swB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cB=+b.dataset.i; renderUI(true);});
-// 앞 칸 + 뒤 칸 (합쳐서 최대 MAX글자, 앞 칸 우선)
+$("nameBoxes").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; SEG[+b.parentElement.dataset.seg].c=+b.dataset.i; renderUI(true);});
+// 세 칸 글자 (합쳐서 최대 MAX글자, 앞 칸 우선)
 const rawN=v=>(v.toUpperCase().match(/[A-Z0-9]/g)||[]).length;
 function names(){
-  const a=parse(txtA.value), b=parse(txtB.value);
-  const la=a.lines.flat().filter(k=>k!==null), lb=b.lines.flat().filter(k=>k!==null).slice(0,MAX-la.length);
-  return {p:{lines:[[...la,...lb]],bad:[...new Set([...a.bad,...b.bad])],n:la.length+lb.length}, a:la.join(""), b:lb.join(""), na:la.length, nb:lb.length, over:rawN(txtA.value)+rawN(txtB.value)>MAX};
+  let left=MAX; const bad=new Set(), segs=[];
+  tx.forEach((t,i)=>{ const q=parse(t.value); q.bad.forEach(x=>bad.add(x)); const l=q.lines.flat().filter(k=>k!==null).slice(0,Math.max(0,left)); left-=l.length; segs.push({txt:l.join(""),n:l.length,c:SEG[i].c,label:SEG[i].label}); });
+  const all=segs.flatMap(g=>g.txt.split("").filter(Boolean));
+  return {p:{lines:[all],bad:[...bad],n:all.length}, segs, over:tx.reduce((a,t)=>a+rawN(t.value),0)>MAX};
 }
 function renderUI(rebuild){
-  const N=names(), p=N.p; colors=[...Array(N.na).fill(cA),...Array(N.nb).fill(cB)];
+  const N=names(), p=N.p; colors=N.segs.flatMap(g=>Array(g.n).fill(g.c));
   $("cnt").textContent=`${p.n} / ${MAX}자`;
-  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(N.over?`앞뒤 합쳐 최대 ${MAX}글자까지예요`:""));
-  $("swA").innerHTML=swHTML(cA,"sa"); $("swB").innerHTML=swHTML(cB,"sb");
-  $("nameA").textContent=COLORS[cA][0]; $("nameB").textContent=COLORS[cB][0];
+  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(N.over?`세 칸 합쳐 최대 ${MAX}글자까지예요`:""));
+  SEG.forEach((g,i)=>{ $("sw"+i).innerHTML=swHTML(g.c,"s"+i+"_"); $("cname"+i).textContent=COLORS[g.c][0]; });
   { let k=0; const chip=(arr)=>arr.map(id=>isFl(id)?`<span class="c fl" role="img" title="${cname(id)}" aria-label="${cname(id)}">${flowerSVG(COLORS[flColor(id)][1],32)}</span>`:`<span class="c" role="img" title="${cname(id)}" aria-label="${cname(id)}"><img src="img/${id}.png?v=4" alt=""></span>`).join("");
     const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
     const bd=h=>`<span class="bd" role="img" aria-label="기타 비즈" title="기타 비즈" style="background:${h}"></span>`;
@@ -430,7 +426,7 @@ function renderUI(rebuild){
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
   $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음"; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만들기)"; $("sTotal").textContent=won(total);
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
-  const per=[...(N.na?[`앞 글자: ${N.a} (테두리 ${COLORS[cA][0]})`]:[]),...(N.nb?[`뒤 글자: ${N.b} (테두리 ${COLORS[cB][0]})`]:[])];
+  const per=N.segs.filter(g=>g.n).map(g=>`${g.label}: ${g.txt} (테두리 ${COLORS[g.c][0]})`);
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
   $("copyText").value=p.n?[asm?"[이름 키링 완성품 주문]":"[이름 키링 제작 키트 주문]",`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`추가 글자: ${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작 요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
 }
