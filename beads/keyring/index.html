@@ -37,14 +37,17 @@ header p{margin:0;color:var(--muted)}
 .view-btns{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
-.btn:focus-visible,.sw:focus-visible,.gchip:focus-visible,.opt:focus-visible,.ccard:focus-visible,#txt:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.sw:focus-visible,.gchip:focus-visible,.opt:focus-visible,.ccard:focus-visible,.nin:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .note{font-size:12.5px;color:var(--muted);margin:0}
 .steps{display:flex;flex-direction:column;gap:14px}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .step h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 12px;font-weight:700}
 .step h2 .n{font-family:var(--display);font-weight:400;color:var(--accent);font-size:18px;letter-spacing:.04em}
-#txt{width:100%;font:inherit;font-size:22px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.namebox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);margin-bottom:10px}
+.nlab{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.nlab b{font-size:14px}
+.nin{width:100%;font:inherit;font-size:22px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
 .optbox{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:var(--bg);cursor:pointer}
 .optbox input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
 .optbox b{display:block;font-size:14.5px}
@@ -134,7 +137,7 @@ header p{margin:0;color:var(--muted)}
     <div class="stage-col">
       <div class="stage" id="stage">
         <div class="loading" id="loading">3D 모델 불러오는 중…</div>
-        <div class="hud"><span id="hud">—</span><span>드래그로 돌려보기 · 글자 탭하면 선택</span></div>
+        <div class="hud"><span id="hud">—</span><span>드래그로 돌려보기</span></div>
       </div>
       <div class="view-btns">
         <button class="btn" type="button" id="vFront">정면</button>
@@ -147,31 +150,30 @@ header p{margin:0;color:var(--muted)}
 
     <div class="steps">
       <section class="step">
-        <h2><span class="n">01</span>이름 입력</h2>
+        <h2><span class="n">01</span>이름 · 글자 색</h2>
         <div class="setbox"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">6글자부터 1글자당 +500원 · 완성품 제작 요청 +1,000원 (선택)</span></span><b>4,500원</b></div>
-        <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 숫자 · 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 8글자)</label>
-        <input id="txt" type="text" value="JIWOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 앞뒤 칸을 합쳐 5글자까지 기본 가격, 6글자부터 1글자당 +500원 (최대 8글자) · 칸마다 테두리 색은 한 가지예요</p>
+        <div class="namebox">
+          <label for="txtA" class="nlab"><b>앞 글자</b><span class="note" id="nameA"></span></label>
+          <input id="txtA" class="nin" type="text" value="JI" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="next">
+          <div class="swatches dots" id="swA" role="group" aria-label="앞 글자 테두리 색"></div>
+        </div>
+        <div class="namebox">
+          <label for="txtB" class="nlab"><b>뒤 글자</b><span class="note" id="nameB"></span><span class="note">· 비워 둬도 돼요</span></label>
+          <input id="txtB" class="nin" type="text" value="WOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done">
+          <div class="swatches dots" id="swB" role="group" aria-label="뒤 글자 테두리 색"></div>
+        </div>
         <div class="hint"><span id="cnt">0 / 8자</span><span id="bad" class="bad"></span></div>
       </section>
 
       <section class="step">
-        <h2><span class="n">02</span>글자별 테두리 색</h2>
-        <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
-        <div class="swatches dots" id="swatches" role="group" aria-label="테두리 색"></div>
-        <div class="row">
-          <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
-          <span class="note" id="curInfo"></span>
-        </div>
-      </section>
-
-      <section class="step">
-        <h2><span class="n">03</span>캐릭터 참 고르기 <span class="note" style="font-weight:400">1개</span></h2>
+        <h2><span class="n">02</span>캐릭터 참 고르기 <span class="note" style="font-weight:400">1개</span></h2>
         <p class="note" style="margin:-6px 0 10px">맨 앞 꽃 비즈 바로 뒤에 달려요 · 크기는 가로 × 세로, 두께는 모두 0.8cm · 색상은 사진 그대로예요</p>
         <div class="cgrid" id="cgrid" role="group" aria-label="캐릭터 참 선택"></div>
       </section>
 
       <section class="step">
-        <h2><span class="n">04</span>꽃 비즈 · 끈 색</h2>
+        <h2><span class="n">03</span>꽃 비즈 · 끈 색</h2>
         <p class="note" style="margin:-6px 0 10px">맨 앞과 맨 뒤에 꽃 비즈가 하나씩 들어가요 · 크기 <span id="flSz"></span> · 앞뒤 색을 따로 고를 수 있어요</p>
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="flIcoF" aria-hidden="true"></span><div><b>맨 앞 꽃</b><span class="note" id="flNameF"></span></div></div>
@@ -189,7 +191,7 @@ header p{margin:0;color:var(--muted)}
       </section>
 
       <section class="step">
-        <h2><span class="n">05</span>주문 내용</h2>
+        <h2><span class="n">04</span>주문 내용</h2>
         <label class="optbox"><input type="checkbox" id="asm"><span><b>완성품 제작 요청 +1,000원</b><span class="note">선택 사항 · 직접 꿰지 않고, 다 만든 완성품으로 받아요</span></span></label>
         <dl class="sum">
           <dt>구성품</dt><dd>O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 5, 기타 비즈 2~3</dd>
@@ -247,7 +249,7 @@ const GAP = 0.8;      // 비즈 사이 간격(mm)
 const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
-let cur=0; let lastColor=ci("라일락 퍼플");
+let cur=-1;   // 글자 개별 선택 없음 (칸마다 한 색)
 const CHARMS=[["flower","보라 꽃"],["panda","판다"],["bunny","토끼"],["cloud","구름"],["mermaid_mint","인어 (민트)"],["mermaid_pink","인어 (핑크)"],["star","별"],["ribbon","리본"],["clownfish","흰동가리"],["dolphin","돌고래"],["seal","물범"]];
 const isFl=id=>id.startsWith("fl:"); const flColor=id=>+id.slice(3);
 const CSIZE={"ribbon":["2.4","1.9","0.8"],"flower":["2.0","2.0","0.8"],"star":["2.3","2.1","0.8"],"bunny":["1.7","2.1","0.8"],"panda":["2.3","1.8","0.8"],"cloud":["2.6","1.7","0.8"],"mermaid_mint":["2.0","2.4","0.8"],"mermaid_pink":["2.0","2.4","0.8"],"dolphin":["2.8","2.2","0.8"],"seal":["2.0","2.2","0.8"],"clownfish":["3.0","2.2","0.8"],"redflower":["1.8","1.8","0.8"]};
@@ -273,7 +275,7 @@ $("flSwB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) 
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
-let colors=["아몬드 크림","라일락 퍼플","아이스 블루","모스 그린","코랄 핑크"].map(ci);
+let cA=ci("모스 그린"), cB=ci("만다린"), colors=[];
 
 function parse(raw){
   const lines=[[]]; const bad=new Set(); let n=0;
@@ -391,36 +393,36 @@ function pick(e){
   const r=renderer.domElement.getBoundingClientRect();
   ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera); const hit=ray.intersectObjects(meshes,true)[0];
-  if(hit && hit.object.userData.gi>=0){cur=hit.object.userData.gi; renderUI(false);}
+  
 }
 
 /* ---------- UI ---------- */
-const txt=$("txt");
+const txtA=$("txtA"), txtB=$("txtB");
 $("asm").addEventListener("change",()=>renderUI(false));
-txt.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();txt.blur();}});
-const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
+for(const t of [txtA,txtB]){
+  t.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); if(t===txtA) txtB.focus(); else t.blur();}});
+  t.addEventListener("input",()=>{renderUI(true); fit(view);});
+}
 const swHTML=(sel,prefix)=>COLORS.map(([n,h],i)=>`<button type="button" class="sw dot" id="${prefix}${i}" data-i="${i}" aria-pressed="${sel===i}" title="${n}" aria-label="${n}"><i style="background:${h}"></i></button>`).join("");
-$("swatches").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; const i=+b.dataset.i; lastColor=i; const p=parse(txt.value); if(!p.n) return; colors[cur]=i; if(cur<p.n-1) cur++; renderUI(true);});
-$("applyAll").addEventListener("click",()=>{const p=parse(txt.value); const c=colors[cur]??lastColor; for(let i=0;i<p.n;i++) colors[i]=c; renderUI(true);});
-$("gchips").addEventListener("click",e=>{const b=e.target.closest(".gchip[data-i]"); if(!b) return; cur=+b.dataset.i; renderUI(false);});
-txt.addEventListener("input",()=>{const p=parse(txt.value); while(colors.length<p.n) colors.push(lastColor); if(cur>=p.n) cur=Math.max(0,p.n-1); renderUI(true); fit(view);});
+$("swA").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cA=+b.dataset.i; renderUI(true);});
+$("swB").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cB=+b.dataset.i; renderUI(true);});
+// 앞 칸 + 뒤 칸 (합쳐서 최대 MAX글자, 앞 칸 우선)
+const rawN=v=>(v.toUpperCase().match(/[A-Z0-9]/g)||[]).length;
+function names(){
+  const a=parse(txtA.value), b=parse(txtB.value);
+  const la=a.lines.flat().filter(k=>k!==null), lb=b.lines.flat().filter(k=>k!==null).slice(0,MAX-la.length);
+  return {p:{lines:[[...la,...lb]],bad:[...new Set([...a.bad,...b.bad])],n:la.length+lb.length}, a:la.join(""), b:lb.join(""), na:la.length, nb:lb.length, over:rawN(txtA.value)+rawN(txtB.value)>MAX};
+}
 function renderUI(rebuild){
-  const p=parse(txt.value);
+  const N=names(), p=N.p; colors=[...Array(N.na).fill(cA),...Array(N.nb).fill(cB)];
   $("cnt").textContent=`${p.n} / ${MAX}자`;
-  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(p.n>=MAX&&txt.value.replace(/\s/g,"").length>MAX?`최대 ${MAX}글자까지예요`:""));
-  const fh=FACE_HEX; let gi=0, html="";
-  p.lines.forEach((line,li)=>{
-    if(li>0) html+=`<span class="gchip br" aria-hidden="true">줄바꿈</span>`;
-    for(const k of line){ if(k===null) continue; const [n,h]=COLORS[colors[gi]];
-      html+=`<button type="button" class="gchip" data-i="${gi}" aria-pressed="${gi===cur}" style="background:${fh};color:${lum(fh)>0.6?"#262230":"#fff"};border-color:${h}" aria-label="${gi+1}번째 글자 ${k}, 테두리 ${n}">${k}</button>`; gi++; }
-  });
-  $("gchips").innerHTML=html||`<span class="note">문구를 먼저 입력해 주세요.</span>`;
-  $("swatches").innerHTML=swHTML(colors[cur],"sw");
+  $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(N.over?`앞뒤 합쳐 최대 ${MAX}글자까지예요`:""));
+  $("swA").innerHTML=swHTML(cA,"sa"); $("swB").innerHTML=swHTML(cB,"sb");
+  $("nameA").textContent=COLORS[cA][0]; $("nameB").textContent=COLORS[cB][0];
   { let k=0; const chip=(arr)=>arr.map(id=>isFl(id)?`<span class="c fl" role="img" title="${cname(id)}" aria-label="${cname(id)}">${flowerSVG(COLORS[flColor(id)][1],32)}</span>`:`<span class="c" role="img" title="${cname(id)}" aria-label="${cname(id)}"><img src="img/${id}.png?v=4" alt=""></span>`).join("");
     const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
     const bd=h=>`<span class="bd" role="img" aria-label="기타 비즈" title="기타 비즈" style="background:${h}"></span>`;
     $("strip").innerHTML=`<span class="ring" role="img" aria-label="O링" title="O링"></span>`+bd(COLORS[flF][1])+chip(front)+letters+chip(back)+`<span class="tail" style="border-color:${CORDS[cordI][1]}" role="img" aria-label="끈 매듭과 기타 비즈 2개" title="끈 매듭 · 기타 비즈 2개">${bd(COLORS[flB][1])}${bd(COLORS[flB][1])}</span>`; }
-  $("curInfo").textContent=p.n?`${cur+1}번째 글자 · 테두리 ${COLORS[colors[cur]][0]} · 색을 누르면 다음 글자로 넘어가요`:"";
   if(rebuild) build(p);
   if(rebuild && data && !fitted){fit("angle");fitted=true;}
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
@@ -428,9 +430,9 @@ function renderUI(rebuild){
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
   $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음"; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만들기)"; $("sTotal").textContent=won(total);
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
-  let k2=0; const per=[]; p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
+  const per=[...(N.na?[`앞 글자: ${N.a} (테두리 ${COLORS[cA][0]})`]:[]),...(N.nb?[`뒤 글자: ${N.b} (테두리 ${COLORS[cB][0]})`]:[])];
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  $("copyText").value=p.n?[asm?"[이름 키링 완성품 주문]":"[이름 키링 제작 키트 주문]",`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,"글자별 테두리 색:",...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`추가 글자: ${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작 요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
+  $("copyText").value=p.n?[asm?"[이름 키링 완성품 주문]":"[이름 키링 제작 키트 주문]",`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`추가 글자: ${extra}글자 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작 요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
 }
 $("copy").addEventListener("click",()=>{const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
