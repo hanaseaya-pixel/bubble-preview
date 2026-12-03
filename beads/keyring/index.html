@@ -155,13 +155,23 @@ header p{margin:0;color:var(--muted)}
       </section>
 
       <section class="step">
-        <h2><span class="n">02</span>캐릭터 참 고르기 <span class="note" style="font-weight:400">1개</span></h2>
+        <h2><span class="n">02</span>글자별 테두리 색</h2>
+        <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
+        <div class="swatches dots" id="swatches" role="group" aria-label="테두리 색"></div>
+        <div class="row">
+          <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
+          <span class="note" id="curInfo"></span>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">03</span>캐릭터 참 고르기 <span class="note" style="font-weight:400">1개</span></h2>
         <p class="note" style="margin:-6px 0 10px">맨 앞 꽃 비즈 바로 뒤에 달려요 · 크기는 가로 × 세로, 두께는 모두 0.8cm · 색상은 사진 그대로예요</p>
         <div class="cgrid" id="cgrid" role="group" aria-label="캐릭터 참 선택"></div>
       </section>
 
       <section class="step">
-        <h2><span class="n">03</span>꽃 비즈 · 끈 색</h2>
+        <h2><span class="n">04</span>꽃 비즈 · 끈 색</h2>
         <p class="note" style="margin:-6px 0 10px">맨 앞과 맨 뒤에 꽃 비즈가 하나씩 들어가요 · 크기 <span id="flSz"></span> · 앞뒤 색을 따로 고를 수 있어요</p>
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="flIcoF" aria-hidden="true"></span><div><b>맨 앞 꽃</b><span class="note" id="flNameF"></span></div></div>
@@ -175,16 +185,6 @@ header p{margin:0;color:var(--muted)}
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="cdIco" aria-hidden="true"></span><div><b>끈 색</b><span class="note" id="cdName"></span></div></div>
           <div class="swatches dots" id="cdSw" role="group" aria-label="끈 색"></div>
-        </div>
-      </section>
-
-      <section class="step">
-        <h2><span class="n">04</span>글자별 테두리 색</h2>
-        <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
-        <div class="swatches dots" id="swatches" role="group" aria-label="테두리 색"></div>
-        <div class="row">
-          <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
-          <span class="note" id="curInfo"></span>
         </div>
       </section>
 
