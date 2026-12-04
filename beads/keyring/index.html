@@ -174,7 +174,10 @@ header p{margin:0;color:var(--muted)}
 .naver .namebox.empty{opacity:.5}
 .naver .nlab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}
 .naver .nlab .nw{font-weight:800;font-size:16px;letter-spacing:.08em}
-@media (max-width:480px){.naver .oneName .nin{font-size:18px}}
+@media (max-width:480px){.naver .oneName .nin{font-size:18px}
+  .naver .swatches.dots{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+  .naver .sw.dot{padding:3px}
+  .naver .sw.dot i{width:100%;max-width:22px;height:auto;aspect-ratio:1/1}}
 .naver #vFront,.naver #vAngle,.naver #vTop,.naver .stage .hud span:last-child{display:none}
 .naver .stage{touch-action:auto}.naver .stage canvas{cursor:default}
 .nvguide{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#EAF7EE;border:2px solid #03C75A;color:#14532D;font-size:14px;line-height:1.55}
@@ -573,7 +576,7 @@ $("bgPick").addEventListener("click",e=>{const b=e.target.closest(".bgb"); if(!b
 renderBg();
 if(NAVER){ document.querySelector("header h1").textContent="알파벳 이름 키링 미리보기";
   document.querySelector("header p").textContent="이름 · 글자 색 · 캐릭터 · 끈 색을 골라 미리 볼 수 있어요";
-  const n=$("nameBoxes").previousElementSibling; if(n&&n.classList.contains("note")) n.textContent="영문 대문자 · 숫자 · 세 칸을 합쳐 최대 8글자 · 칸마다 테두리 색은 한 가지예요";
+  const n=[...$("nameBoxes").closest(".step").querySelectorAll(":scope > p.note")].find(p=>/글자/.test(p.textContent)); if(n) n.textContent="영문 대문자 · 숫자 · 세 칸을 합쳐 최대 8글자 · 칸마다 테두리 색은 한 가지예요";
   const h=$("sText").closest(".step").querySelector("h2"); h.innerHTML='<span class="n">04</span>고른 내용'; }
 if(NAVER){ const one=$("oneName");
   document.querySelectorAll("#nameBoxes .namebox").forEach((bx,i)=>{ const l=bx.querySelector(".nlab"); l.innerHTML='<b class="num">'+(i+1)+'</b><span class="nw" id="nw'+i+'"></span><span class="note" id="cname'+i+'"></span>'; });
