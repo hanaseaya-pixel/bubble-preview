@@ -257,7 +257,7 @@ if(EMBED){
   new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); window.addEventListener("resize",send);
   let scrollTop=0, raf=0;
   const follow=()=>{raf=0; const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); if(!col||!grid) return;
-    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, BAND=130;
+    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, BAND=78;
       const top0=col.offsetTop+st.offsetTop, h=st.offsetHeight, cut=Math.max(0,(h-BAND)/2), end=grid.offsetTop+grid.offsetHeight-BAND-20;
       const want=scrollTop+HEAD+6; const on=want>top0+h*0.55 && want<end;
       if(on){ st.classList.add("pip"); st.style.transform=`translateY(${want-top0-cut}px)`; st.style.clipPath=`inset(${cut}px 0 ${cut}px 0 round 14px)`; } else { st.classList.remove("pip"); st.style.transform=""; st.style.clipPath=""; }
