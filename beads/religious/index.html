@@ -61,6 +61,11 @@ header p{margin:4px 0 0;color:var(--muted)}
 .tok.bd{width:30px;height:58px;display:grid;place-items:center;padding:0}
 .tok.bd i{display:block;width:20px;height:12px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .seq .ar{color:var(--muted);font-size:12px}
+/* 세로로 꿰는 순서 (키링처럼 위→아래) */
+.seq{flex-direction:column;flex-wrap:nowrap;gap:2px;padding:8px 6px}
+.seq .ar{transform:rotate(90deg);line-height:1;font-size:11px}
+.tok.bd{width:58px;height:24px}
+.tok.bd i{width:36px;height:14px}
 .tok{touch-action:none;user-select:none;-webkit-user-select:none}
 .tok.dragging{opacity:.3}
 .tok img,.tok .x,.tok i{pointer-events:none;-webkit-user-drag:none}
@@ -100,8 +105,8 @@ dl.sum dd{margin:0}
   .seq{gap:3px;padding:5px;min-height:54px}
   .seq .ar{font-size:10px}
   .tok{width:42px;height:42px;padding:2px}
-  .tok.bd{width:22px;height:42px}
-  .tok.bd i{width:15px;height:10px}
+  .tok.bd{width:42px;height:20px}
+  .tok.bd i{width:28px;height:11px}
   .opts{gap:5px}
   .opt{font-size:12.5px;padding:6px 9px;gap:5px}
   .opt i{width:14px;height:14px}
