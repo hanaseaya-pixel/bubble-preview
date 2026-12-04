@@ -217,7 +217,7 @@ function capAt(x,y){ // 금색 마개: 위쪽 원통 + 아래 반구 (y = 마개
   add(new THREE.CylinderGeometry(4.6,4.6,11,36),mat(GOLD),x,y-5.5);
   const s=add(new THREE.SphereGeometry(4.6,36,18,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(GOLD),x,y-11); return y-15.6; }
 function knotEnd(x,y){ beadB(y,x); add(new THREE.SphereGeometry(3.4,20,14),cordMatSolid(),x,y-7.5); }
-const cordMatSolid=()=>new THREE.MeshStandardMaterial({color:lin(CORDS[cordI][1]),roughness:0.9});
+const cordMatSolid=()=>{const t=cordTex(cordI).clone(); t.needsUpdate=true; t.repeat.set(3,2); return new THREE.MeshStandardMaterial({map:t,roughness:0.9});};
 function stack(ids,x,y,gapGold){ // 위→아래로 참을 꿴다. y=첫 참 윗면. 반환: 마지막 아래 y
   ids.forEach((id,i)=>{ if(i>0&&gapGold){spacer(y,GOLD,x,4.2,4.6); y-=4.6;}
     const c=charmMesh(id); c.g.position.set(x,y-c.h/2,0); group.add(c.g); y-=c.h+(gapGold?0.4:0.6); });
