@@ -165,6 +165,8 @@ header p{margin:0;color:var(--muted)}
 /* 네이버 스마트스토어용 미리보기 전용 (?naver) */
 .naver #codeLook,.naver .noemb,.naver #asmBox,.naver .total,.naver #cartBox,.naver #actRow,.naver #copyNote,.naver #goBuy,.naver #copyText,.naver .sum .px{display:none!important}
 .naver .nvguide{display:block}
+.naver #vFront,.naver #vAngle,.naver #vTop,.naver .stage .hud span:last-child{display:none}
+.naver .stage{touch-action:auto}.naver .stage canvas{cursor:default}
 .nvguide{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#EAF7EE;border:2px solid #03C75A;color:#14532D;font-size:14px;line-height:1.55}
 .nvguide b{color:#03A94D}
 @media (max-width:860px){
@@ -354,7 +356,7 @@ function initThree(){
   ground.position.z=-0.2; ground.receiveShadow=true; scene.add(ground);
   group=new THREE.Group(); scene.add(group);
   controls=new THREE.OrbitControls(camera,renderer.domElement);
-  controls.enableDamping=true; controls.dampingFactor=0.1; controls.enablePan=false; if(EMBED){controls.enableRotate=false;controls.enableZoom=false;}
+  controls.enableDamping=true; controls.dampingFactor=0.1; controls.enablePan=false; if(EMBED||NAVER){controls.enableRotate=false;controls.enableZoom=false;}
   new ResizeObserver(resize).observe(stage); resize();
   renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
   renderer.domElement.addEventListener("pointerup",pick);
