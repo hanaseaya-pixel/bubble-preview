@@ -146,6 +146,10 @@ header p{margin:0;color:var(--muted)}
   .embed .sw.dot i{width:100%;max-width:20px;height:auto;aspect-ratio:1/1}
 }
 .embed .noemb{display:none!important}
+#goBuy{display:none;margin-top:12px;padding:14px 12px;border-radius:14px;background:#FFE3EC;border:3px solid #D6336C;color:#B0174E;text-align:center;font-size:17px;font-weight:800;line-height:1.45;animation:goPulse 1.2s ease-in-out infinite}
+#goBuy small{display:block;font-size:12.5px;font-weight:600;color:#7A3550;margin-top:4px}
+@keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#goBuy{animation:none}}
 .embed #copyText{display:none}
 @media (prefers-reduced-motion:reduce){.gchip[aria-pressed="true"]{transform:none}}
 </style>
@@ -227,6 +231,7 @@ header p{margin:0;color:var(--muted)}
           <span class="toast" id="toast" role="status"></span>
         </div>
         <label class="note" for="copyText" id="copyNote" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
+        <div id="goBuy" role="status"></div>
         <textarea class="copybox" id="copyText" readonly></textarea>
       </section>
     </div>
@@ -492,7 +497,8 @@ $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 �
   const it=curItem(); CART.push(it); tx.forEach(t=>t.value=""); renderUI(true); try{fit(view);}catch(e){} renderCart(); tx[0].focus({preventScroll:true});
   toastMsg(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 이름을 넣어 주세요`,5000); });
 if(EMBED){ $("codeLook").style.display="none"; const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 적용"; $("copy").hidden=true;
-  $("copyNote").innerHTML="누르면 옵션이 적용되고 <b>주문 코드</b>가 복사돼요 · <b>구매하기</b> 후 <b>배송 시 요청사항(비고란)</b>에 꼭 붙여넣어 주세요";
+  $("copyNote").innerHTML="누르면 옵션이 적용되고 <b>주문 코드</b>가 복사돼요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b> → <b>배송 시 요청사항(비고란)</b>에 붙여넣기";
+  const goBuy=(c)=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 코드를 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
   let copied=false, lastText="";
   const say=toastMsg;
   const showText=()=>{const c=$("copyText"); c.style.display="block"; c.value=lastText; c.focus(); c.select();};
@@ -502,6 +508,7 @@ if(EMBED){ $("codeLook").style.display="none"; const b=$("toOrder"); b.hidden=fa
       clearTimeout(ordTimer); ordTimer=setTimeout(()=>say(c?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"아래 주문 내용을 복사해서 배송 시 요청사항에 붙여넣어 주세요",8000),1500);};
     try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
   window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(ordTimer);
+    if(d.picked||d.bubbleOrderDone) goBuy(copied);
     if(d.bubbleOrderDone) say("옵션과 배송 시 요청사항에 넣었어요",4000);
     else if(d.picked) say(copied?"옵션을 적용하고 주문 내용도 복사했어요 · 구매하기 → 배송 시 요청사항(비고란)에 붙여넣어 주세요":"옵션을 적용했어요 · 아래 주문 내용을 복사해서 구매하기 → 배송 시 요청사항에 붙여넣어 주세요",8000);
     else say(copied?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"옵션은 직접 고르고, 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);});
