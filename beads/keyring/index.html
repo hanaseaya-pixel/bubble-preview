@@ -212,6 +212,11 @@ header p{margin:0;color:var(--muted)}
         </div>
         <label class="note" for="copyText" id="copyNote" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
         <textarea class="copybox" id="copyText" readonly></textarea>
+        <div class="setbox" id="codeLook" style="display:block;margin-top:14px">
+          <strong>주문 코드 조회</strong> <span class="note">· 주문 메모를 통째로 붙여넣어도 돼요</span>
+          <div class="row"><input id="codeIn" class="nin" type="text" placeholder="K1.… 코드 붙여넣기" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font-size:14px"><button class="btn primary" type="button" id="codeGo">불러오기</button></div>
+          <div class="row" id="codeList"></div>
+        </div>
       </section>
     </div>
   </div>
@@ -438,7 +443,7 @@ function renderUI(rebuild){
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   const per=N.segs.filter(g=>g.n).map(g=>`${g.label}: ${g.txt} (테두리 ${COLORS[g.c][0]})`);
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  ORD={text:p.n?[`[이름키링${asm?" 완성품제작":""}]`,N.segs.filter(g=>g.n).map(g=>`${g.txt}(${COLORS[g.c][0]})`).join(" + "),`참 ${charmName}`,`꽃 앞 ${COLORS[flF][0]}·뒤 ${COLORS[flB][0]}`,`끈 ${CORDS[cordI][0]}`,`${p.n}글자`,...(extra?[`비즈추가 ${extra}개`]:[]),`합계 ${won(total)}`].join(" / "):"",extra,asm,name:textOut,total};
+  ORD={text:p.n?[`[이름키링${asm?" 완성품제작":""}]`,N.segs.filter(g=>g.n).map(g=>`${g.txt}(${COLORS[g.c][0]})`).join(" + "),`참 ${charmName}`,`꽃 앞 ${COLORS[flF][0]}·뒤 ${COLORS[flB][0]}`,`끈 ${CORDS[cordI][0]}`,`${p.n}글자`,...(extra?[`비즈추가 ${extra}개`]:[]),`합계 ${won(total)}`].join(" / "):"",extra,asm,name:textOut,total,code:p.n?encItem(N.segs.map(g=>g.txt),asm):""};
   try{renderCart();}catch(e){}
   $("copyText").value=p.n?["[알파벳 이름 키링 제작 키트]"+(asm?" 완성품 제작요청":""),`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`비즈 추가: ${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
 }
@@ -447,11 +452,29 @@ let ORD={text:"",extra:0,asm:false}, ordTimer=0;
 /* 여러 개 주문: 하나 더 담기 */
 const CART=[], CIRC="①②③④⑤⑥⑦⑧⑨";
 function toastMsg(t,ms){ $("toast").textContent=t; clearTimeout(toastMsg.t); toastMsg.t=setTimeout(()=>$("toast").textContent="",ms||3000); }
-function curItem(){ return ORD.text?{short:ORD.text,long:$("copyText").value,extra:ORD.extra,asm:ORD.asm,name:ORD.name,total:ORD.total}:null; }
+function curItem(){ return ORD.text?{short:ORD.text,long:$("copyText").value,extra:ORD.extra,asm:ORD.asm,name:ORD.name,total:ORD.total,code:ORD.code}:null; }
+/* 주문 코드: K1.<글자1>~<글자2>~<글자3>~<칸색3><참><앞꽃><뒤꽃><끈><완성품> (여러 개는 _ 로 이어요) */
+function encItem(txts,asm){ return txts.join("~")+"~"+SEG.map(g=>g.c).join("")+Math.max(0,CHARMS.findIndex(c=>c[0]===charm)).toString(36)+flF+flB+cordI+(asm?1:0); }
+function fullCode(items){ return "K1."+items.map(x=>x.code).join("_"); }
+function decCode(str){ const m=String(str||"").match(/K1\.([A-Za-z0-9~_]+)/); if(!m) return [];
+  return m[1].split("_").map(it=>{ const a=it.split("~"); if(a.length!==4||a[3].length<8) return null; const d=a[3];
+    const o={t:a.slice(0,3).map(x=>x.toUpperCase().replace(/[^A-Z0-9]/g,"")),c:[+d[0],+d[1],+d[2]],ch:parseInt(d[3],36),f:+d[4],b:+d[5],k:+d[6],a:d[7]==="1"};
+    const okC=v=>Number.isInteger(v)&&v>=0&&v<COLORS.length;
+    return (o.c.every(okC)&&okC(o.f)&&okC(o.b)&&o.ch>=0&&o.ch<CHARMS.length&&o.k>=0&&o.k<CORDS.length&&o.t.join("").length)?o:null; }).filter(Boolean); }
+function applyItem(o){ tx.forEach((t,i)=>{t.value=o.t[i]||""; SEG[i].c=o.c[i];}); charm=CHARMS[o.ch][0]; flF=o.f; flB=o.b; cordI=o.k; $("asm").checked=o.a;
+  syncSet(); renderFlower(); renderCharms(); renderCord(); renderUI(true); try{fit(view);}catch(e){} }
+let LOADED=[];
+function showLoaded(sel){ $("codeList").innerHTML=LOADED.map((o,i)=>`<button type="button" class="btn${i===sel?" primary":""}" data-i="${i}">${CIRC[i]} ${o.t.filter(Boolean).join(" ")}${o.a?" · 완성품":""}</button>`).join("")+(LOADED.length?`<span class="note">총 ${LOADED.length}개 · 눌러서 하나씩 보기</span>`:""); }
+function loadCode(str){ const its=decCode(str); if(!its.length){toastMsg("주문 코드를 찾지 못했어요");return false;} LOADED=its; applyItem(its[0]); showLoaded(0); toastMsg(`주문 코드에서 ${its.length}개를 불러왔어요`,4000); return true; }
+$("codeGo").addEventListener("click",()=>loadCode($("codeIn").value));
+$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadCode($("codeIn").value);}});
+$("codeList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(!b) return; applyItem(LOADED[+b.dataset.i]); showLoaded(+b.dataset.i);});
 function allItems(){ const c=curItem(); return c?CART.concat([c]):CART.slice(); }
-function packText(items){ if(items.length===1) return items[0].short;
+function packText(items){ return packText0(items)+" // 코드 "+fullCode(items); }
+function packText0(items){ if(items.length===1) return items[0].short;
   return items.map((it,i)=>CIRC[i]+" "+it.short.replace(/^\[[^\]]*\] \/ /,"").replace(/ \/ 합계 [^\/]*$/,"")+(it.asm?" (완성품)":"")).join(" // ")+` // 총 ${items.length}개 ${won(items.reduce((a,x)=>a+x.total,0))}`; }
-function packLong(items){ if(items.length===1) return items[0].long;
+function packLong(items){ return packLong0(items)+"\n\n주문 코드: "+fullCode(items); }
+function packLong0(items){ if(items.length===1) return items[0].long;
   return items.map((it,i)=>CIRC[i]+"번 키링\n"+it.long).join("\n\n")+"\n\n총 "+items.length+"개 · 합계 "+won(items.reduce((a,x)=>a+x.total,0)); }
 function renderCart(){ const b=$("cartBox"); b.style.display=CART.length?"block":"none"; if(!CART.length){b.innerHTML="";return;}
   b.innerHTML=`<strong>담은 키링 ${CART.length}개</strong>`+CART.map((it,i)=>`<div class="cartRow"><span>${CIRC[i]} ${it.name} · ${won(it.total)}${it.asm?" · 완성품":""}</span><button type="button" class="btn cartDel" data-i="${i}" aria-label="${CIRC[i]} 빼기">빼기</button></div>`).join("")
@@ -460,7 +483,7 @@ $("cartBox").addEventListener("click",e=>{const b=e.target.closest(".cartDel"); 
 $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 먼저 넣어 주세요");return;} if(CART.length>=8){toastMsg("한 번에 9개까지 담을 수 있어요");return;}
   const it=curItem(); CART.push(it); tx.forEach(t=>t.value=""); renderUI(true); try{fit(view);}catch(e){} renderCart(); tx[0].focus({preventScroll:true});
   toastMsg(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 이름을 넣어 주세요`,5000); });
-if(EMBED){ const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 적용"; $("copy").hidden=true;
+if(EMBED){ $("codeLook").style.display="none"; const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 적용"; $("copy").hidden=true;
   $("copyNote").innerHTML="<b>주문 내용 복사 + 옵션 적용</b>을 누르면 옵션이 자동으로 적용되고 주문 내용이 복사돼요. <b>구매하기</b>를 누른 뒤 주문서의 <b>배송 시 요청사항(비고란)</b>에 꼭 붙여넣어 주세요. 여러 개 주문할 때는 <b>＋ 하나 더 담기</b>로 하나씩 담은 뒤 눌러 주세요.";
   let copied=false, lastText="";
   const say=toastMsg;
@@ -488,6 +511,7 @@ $("bgPick").addEventListener("click",e=>{const b=e.target.closest(".bgb"); if(!b
 renderBg();
 $("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
 renderUI(false);
+{ const q=new URLSearchParams(location.search).get("code")||decodeURIComponent(location.hash.slice(1)); if(q&&/K1\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
 try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
 Promise.all([fetch("letters.json").then(r=>r.json()),fetch("letters.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
   .then(([idx,bin])=>{data={idx,bin}; $("loading").hidden=true; renderUI(true);
