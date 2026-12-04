@@ -165,19 +165,18 @@ header p{margin:0;color:var(--muted)}
 /* 네이버 스마트스토어용 미리보기 전용 (?naver) */
 .naver #codeLook,.naver .noemb,.naver #asmBox,.naver .total,.naver #cartBox,.naver #actRow,.naver #copyNote,.naver #goBuy,.naver #copyText,.naver .sum .px{display:none!important}
 .naver .nvguide{display:block}
-.oneName{display:none}
-.naver .oneName{display:block;margin-bottom:10px}
-.naver .oneName .nin{font-size:20px}
+.oneName{display:block;margin-bottom:10px}
+.oneName .nin{font-size:20px}
 .oneName .note{display:block;margin-top:4px}
-.naver #nameBoxes .nin{display:none}
-.naver .namebox{gap:6px;padding:8px 10px;margin-bottom:8px}
-.naver .namebox.empty{opacity:.5}
-.naver .nlab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}
-.naver .nlab .nw{font-weight:800;font-size:16px;letter-spacing:.08em}
-@media (max-width:480px){.naver .oneName .nin{font-size:18px}}
-.naver .swatches.dots{display:flex;flex-wrap:wrap;gap:4px}
-.naver .sw.dot{padding:3px;width:auto;flex:none}
-.naver .sw.dot i{width:15px;height:15px;max-width:none}
+.one #nameBoxes .nin{display:none}
+.one .namebox{gap:6px;padding:8px 10px;margin-bottom:8px}
+.one .namebox.empty{opacity:.5}
+.one .nlab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}
+.one .nlab .nw{font-weight:800;font-size:16px;letter-spacing:.08em}
+@media (max-width:480px){.oneName .nin{font-size:18px}}
+.one #nameBoxes .swatches.dots{display:flex;flex-wrap:wrap;gap:4px}
+.one #nameBoxes .sw.dot{padding:3px;width:auto;flex:none}
+.one #nameBoxes .sw.dot i{width:15px;height:15px;max-width:none}
 .naver #vFront,.naver #vAngle,.naver #vTop,.naver .stage .hud span:last-child{display:none}
 .naver .stage{touch-action:auto}.naver .stage canvas{cursor:default}
 .nvguide{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#EAF7EE;border:2px solid #03C75A;color:#14532D;font-size:14px;line-height:1.55}
@@ -222,8 +221,8 @@ header p{margin:0;color:var(--muted)}
     <div class="steps">
       <section class="step">
         <h2><span class="n">01</span>이름 · 글자 색</h2>
-        <div class="setbox noemb"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">비즈 추가 1~3개 (개당 +500원, 6~8글자) · 완성품 제작요청 +1,000원 (선택)<br>O링 고리 색은 랜덤으로 보내 드려요 · 주문 후 3~5일 안에 제작해서 보내 드려요</span></span><b>4,500원</b></div>
-        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 세 칸을 합쳐 5글자까지 기본 가격, 6글자부터 비즈 추가 1개당 +500원 (최대 8글자) · 칸마다 테두리 색은 한 가지예요</p>
+        <div class="setbox noemb"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">비즈 추가 1~4개 (개당 +500원, 6~9글자) · 완성품 제작요청 +1,000원 (선택)<br>O링 고리 색은 랜덤으로 보내 드려요 · 주문 후 3~5일 안에 제작해서 보내 드려요</span></span><b>4,500원</b></div>
+        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 띄어쓰기로 나눈 칸마다 색을 고를 수 있어요 · 5글자까지 기본 가격, 6글자부터 비즈 추가 1개당 +500원 (최대 9글자)</p>
         <div class="oneName"><input id="oneName" class="nin" type="text" placeholder="예: JI WOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="이름 (띄어쓰기로 칸 나누기)"><span class="note">띄어쓰기로 나누면 아래 1 · 2 · 3 칸에서 색을 따로 고를 수 있어요 (최대 3칸)</span></div>
         <div id="nameBoxes"></div>
         <div class="hint"><span id="cnt">0 / 8자</span><span id="bad" class="bad"></span></div>
@@ -307,7 +306,7 @@ const COLORS = [
   ["아몬드 크림","#EED97A"],["만다린","#F47B20"],["아이스 블루","#92B2E3"],["모스 그린","#86CB9A"],["나이트스톤 블랙","#232323"],
 ];
 const FACE_HEX = "#F4F4F0";   // 글자 앞면(흰색 고정)
-const MAX = 8;
+const MAX = 9;
 const REF_H = 19.6;   // 글자 비즈 세로(mm)
 const GAP = 0.8;      // 비즈 사이 간격(mm)
 /* ============================== */
@@ -521,8 +520,9 @@ function decCode(str){ const m=String(str||"").match(/K1\.([A-Za-z0-9~_]+)/); if
     const o={t:a.slice(0,3).map(x=>x.toUpperCase().replace(/[^A-Z0-9]/g,"")),c:[+d[0],+d[1],+d[2]],ch:parseInt(d[3],36),f:+d[4],b:+d[5],k:+d[6],a:d[7]==="1"};
     const okC=v=>Number.isInteger(v)&&v>=0&&v<COLORS.length;
     return (o.c.every(okC)&&okC(o.f)&&okC(o.b)&&o.ch>=0&&o.ch<CHARMS.length&&o.k>=0&&o.k<CORDS.length&&o.t.join("").length)?o:null; }).filter(Boolean); }
+var syncOne=null;
 function applyItem(o){ tx.forEach((t,i)=>{t.value=o.t[i]||""; SEG[i].c=o.c[i];}); charm=CHARMS[o.ch][0]; flF=o.f; flB=o.b; cordI=o.k; $("asm").checked=o.a;
-  syncSet(); renderFlower(); renderCharms(); renderCord(); renderUI(true); try{fit(view);}catch(e){} }
+  syncSet(); renderFlower(); renderCharms(); renderCord(); renderUI(true); try{fit(view);}catch(e){} if(syncOne) syncOne(); }
 let LOADED=[];
 function showLoaded(sel){ $("codeList").innerHTML=LOADED.map((o,i)=>`<button type="button" class="btn${i===sel?" primary":""}" data-i="${i}">${CIRC[i]} ${o.t.filter(Boolean).join(" ")}${o.a?" · 완성품":""}</button>`).join("")+(LOADED.length?`<span class="note">총 ${LOADED.length}개 · 눌러서 하나씩 보기</span>`:""); }
 function loadCode(str){ const its=decCode(str); if(!its.length){toastMsg("주문 코드를 찾지 못했어요");return false;} LOADED=its; applyItem(its[0]); showLoaded(0); toastMsg(`주문 코드에서 ${its.length}개를 불러왔어요`,4000); return true; }
@@ -541,7 +541,7 @@ function renderCart(){ const b=$("cartBox"); b.style.display=CART.length?"block"
     +`<div class="note" style="margin-top:8px">${ORD.text?`지금 화면의 키링까지 <b>총 ${CART.length+1}개</b>가 주문에 들어가요`:`담은 <b>${CART.length}개</b>가 주문에 들어가요`}</div>`; }
 $("cartBox").addEventListener("click",e=>{const b=e.target.closest(".cartDel"); if(!b) return; CART.splice(+b.dataset.i,1); renderCart(); toastMsg("뺐어요");});
 $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 먼저 넣어 주세요");return;} if(CART.length>=8){toastMsg("한 번에 9개까지 담을 수 있어요");return;}
-  const it=curItem(); CART.push(it); tx.forEach(t=>t.value=""); renderUI(true); try{fit(view);}catch(e){} renderCart(); tx[0].focus({preventScroll:true});
+  const it=curItem(); CART.push(it); tx.forEach(t=>t.value=""); renderUI(true); try{fit(view);}catch(e){} renderCart(); if(syncOne) syncOne(); $("oneName").focus({preventScroll:true});
   toastMsg(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 이름을 넣어 주세요`,5000);
   const st=$("nameBoxes").closest(".step"); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
   const y=st.getBoundingClientRect().top+scrollY;
@@ -576,16 +576,16 @@ $("bgPick").addEventListener("click",e=>{const b=e.target.closest(".bgb"); if(!b
 renderBg();
 if(NAVER){ document.querySelector("header h1").textContent="알파벳 이름 키링 미리보기";
   document.querySelector("header p").textContent="이름 · 글자 색 · 캐릭터 · 끈 색을 골라 미리 볼 수 있어요";
-  const n=[...$("nameBoxes").closest(".step").querySelectorAll(":scope > p.note")].find(p=>/글자/.test(p.textContent)); if(n) n.textContent="영문 대문자 · 숫자 · 세 칸을 합쳐 최대 8글자 · 칸마다 테두리 색은 한 가지예요";
+  const n=[...$("nameBoxes").closest(".step").querySelectorAll(":scope > p.note")].find(p=>/글자/.test(p.textContent)); if(n) n.textContent="영문 대문자 · 숫자 · 최대 9글자 · 띄어쓰기로 나눈 칸마다 색을 고를 수 있어요";
   const h=$("sText").closest(".step").querySelector("h2"); h.innerHTML='<span class="n">04</span>고른 내용'; }
-if(NAVER){ const one=$("oneName");
+{ document.documentElement.classList.add("one"); const one=$("oneName");
   document.querySelectorAll("#nameBoxes .namebox").forEach((bx,i)=>{ const l=bx.querySelector(".nlab"); l.innerHTML='<b class="num">'+(i+1)+'</b><span class="nw" id="nw'+i+'"></span><span class="note" id="cname'+i+'"></span>'; });
   const sync=()=>{ tx.forEach((t,i)=>{ const v=t.value; $("nw"+i).textContent=v||(i?"(비어 있음)":"(이름을 써 주세요)"); t.closest(".namebox").classList.toggle("empty",!v); }); };
   one.value=tx.map(t=>t.value).filter(Boolean).join(" ");
   one.addEventListener("input",()=>{ const p=one.value.toUpperCase().trim().split(/\s+/).filter(Boolean); const parts=[p[0]||"",p[1]||"",p.slice(2).join("")];
     tx.forEach((t,i)=>t.value=parts[i]); renderUI(true); try{fit(view);}catch(e){} sync(); });
   one.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); one.blur();}});
-  sync();
+  sync(); syncOne=()=>{ one.value=tx.map(t=>t.value).filter(Boolean).join(" "); sync(); };
   /* 순서: 이름 → 줄 색상 → 참 고르기 → 고른 내용 */
   const chSt=$("cgrid").closest(".step"), cdSt=$("cdSw").closest(".step"); chSt.parentNode.insertBefore(cdSt,chSt);
   document.querySelectorAll(".steps > .step").forEach((st,i)=>{const n=st.querySelector("h2 .n"); if(n) n.textContent=String(i+1).padStart(2,"0");});
