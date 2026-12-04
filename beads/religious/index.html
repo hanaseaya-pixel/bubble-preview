@@ -109,9 +109,17 @@ dl.sum dd{margin:0}
       </section>
 
       <section class="step" id="sideStep">
-        <h2><span class="n">02</span>옆 줄 참 <small>선택 · 최대 2개</small></h2>
-        <div class="slots" id="sslots" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <h2><span class="n">02</span>옆 줄 참 · 비즈 구성 <small>선택 · 위에서부터 순서대로</small></h2>
+        <div class="seq" id="sseq" aria-label="옆 줄 꿰는 순서"></div>
+        <p class="note" style="margin:-4px 0 4px">누른 순서대로 위에서부터 꿰어져요 · 위 칸에서 누르면 빠져요</p>
+        <h3 class="sub"><span class="n2">02-1</span> 참 고르기 <small>최대 2개</small></h3>
         <div class="cgrid" id="sgrid" role="group" aria-label="옆 줄 참 선택"></div>
+        <h3 class="sub"><span class="n2">02-2</span> 비즈 넣기 <small>참 사이사이에 넣어요</small></h3>
+        <div class="opts" id="sbeadOpts">
+          <button type="button" class="opt" data-b="g"><i style="background:#D9A11E"></i>＋ 금색 링</button>
+          <button type="button" class="opt" data-b="b"><i style="background:#5E301F"></i>＋ 갈색 링</button>
+          <button type="button" class="opt" data-b="clr" style="margin-left:auto">모두 지우기</button>
+        </div>
       </section>
 
       <section class="step">
@@ -170,19 +178,20 @@ const RECOLOR={"#7C4B00":"#70392A","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B
 const GOLD="#D9A11E", BROWN="#5E301F";
 const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
-let seq=["g","jesus","cross","bible"], side=["angel_boy",null], topS="knot", cordI=0, endS="cap", bgI=0;
+let seq=["g","jesus","cross","bible"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="cap", bgI=0;
 const BEADN={g:"금색 링",b:"갈색 링"}, MAXT=12;
 const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
 const charmsOf=()=>seq.filter(t=>!BEADN[t]);
 
 /* ---------- UI ---------- */
+function seqHTML(seq,empty){ return seq.length?seq.map((t,i)=>(i?`<span class="ar" aria-hidden="true">›</span>`:"")+(BEADN[t]?`<button type="button" class="tok bd" data-i="${i}" aria-label="${i+1}번째 ${BEADN[t]} (누르면 빠져요)"><i style="background:${t==="g"?GOLD:BROWN}"></i></button>`:`<button type="button" class="tok" data-i="${i}" aria-label="${i+1}번째 ${cname(t)} (누르면 빠져요)"><img src="${THUMB[t]||""}" alt=""><span class="x">✕</span></button>`)).join(""):`<span class="empty">${empty}</span>`; }
 function renderUI(rebuild){
   const main=charmsOf();
-  $("seq").innerHTML=seq.length?seq.map((t,i)=>(i?`<span class="ar" aria-hidden="true">›</span>`:"")+(BEADN[t]?`<button type="button" class="tok bd" data-i="${i}" aria-label="${i+1}번째 ${BEADN[t]} (누르면 빠져요)"><i style="background:${t==="g"?GOLD:BROWN}"></i></button>`:`<button type="button" class="tok" data-i="${i}" aria-label="${i+1}번째 ${cname(t)} (누르면 빠져요)"><img src="${THUMB[t]||""}" alt=""><span class="x">✕</span></button>`)).join(""):`<span class="empty">아래에서 참과 비즈를 골라 주세요</span>`;
+  $("seq").innerHTML=seqHTML(seq,"아래에서 참과 비즈를 골라 주세요");;
   $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${main.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
-  const sv=side.filter(Boolean);
-  $("sslots").innerHTML=[0,1].map(i=>{const id=side[i];return `<button type="button" class="slot${id?" on":""}" data-i="${i}" aria-label="옆 줄 ${i+1}번 칸${id?" "+cname(id)+" (누르면 빠져요)":" 비어 있음"}"><b>${i+1}</b>${id?`<img src="${THUMB[id]||""}" alt=""><span class="x">✕</span>`:"비어 있음"}</button>`;}).join("");
-  $("sgrid").innerHTML=`<button type="button" class="ccard none" data-id="" aria-pressed="${!sv.length}">없음</button>`+CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${side.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
+  const sv=side.filter(t=>!BEADN[t]);
+  $("sseq").innerHTML=seqHTML(side,"옆 줄 없음 · 아래에서 고르면 옆 줄이 생겨요");
+  $("sgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${sv.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
   $("sideStep").hidden=topS!=="knot";
   for(const b of $("topOpts").children) b.setAttribute("aria-pressed",b.dataset.v===topS);
   $("cordOpts").innerHTML=CORDS.map(([n,h,s],i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h};box-shadow:inset 0 0 0 3px ${h},inset 0 0 0 5px ${s}"></i>${n}</button>`).join("");
@@ -190,7 +199,7 @@ function renderUI(rebuild){
   $("bgPick").innerHTML="배경 "+BGS.map((h,i)=>`<button type="button" data-i="${i}" aria-pressed="${bgI===i}" aria-label="배경 ${i+1}" style="background:${h}"></button>`).join("");
   const ms=main;
   $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
-  $("sSide").textContent=topS==="knot"&&sv.length?sv.map((id,i)=>`${i+1}. ${cname(id)}`).join(" · "):"없음";
+  $("sSide").textContent=topS==="knot"&&side.length?side.map(t=>cname(t)).join(" → "):"없음";
   $("sTop").textContent=topS==="knot"?"매듭 고리":"금속 링";
   $("sCord").textContent=CORDS[cordI][0];
   $("sEnd").textContent=endS==="cap"?"금색 마개":"갈색 비즈 매듭";
@@ -207,11 +216,14 @@ $("beadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(
   if(v==="clr"){seq=[]; renderUI(true); return;}
   if(seq.length>=MAXT){toast("더 넣을 수 없어요");return;} seq.push(v); toast(`${BEADN[v]}을 넣었어요`); renderUI(true);});
 $("seq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b) return; seq.splice(+b.dataset.i,1); renderUI(true);});
-const packSide=()=>{side=side.filter(Boolean); while(side.length<2) side.push(null);};
 $("sgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!b) return; const id=b.dataset.id;
-  if(!id){side=[null,null];} else { const at=side.indexOf(id); if(at>=0) side[at]=null; else { const k=side.findIndex(x=>!x); if(k<0){toast("옆 줄 참은 2개까지예요 · 위 칸을 눌러 빼 주세요");return;} side[k]=id; } }
-  packSide(); renderUI(true);});
-$("sslots").addEventListener("click",e=>{const b=e.target.closest(".slot"); if(!b) return; side[+b.dataset.i]=null; packSide(); renderUI(true);});
+  const at=side.indexOf(id); if(at>=0){side.splice(at,1); renderUI(true); return;}
+  if(side.filter(t=>!BEADN[t]).length>=2){toast("옆 줄 참은 2개까지예요 · 위 칸에서 눌러 빼 주세요");return;}
+  if(side.length>=8){toast("더 넣을 수 없어요");return;} side.push(id); renderUI(true);});
+$("sbeadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; const v=b.dataset.b;
+  if(v==="clr"){side=[]; renderUI(true); return;}
+  if(side.length>=8){toast("더 넣을 수 없어요");return;} side.push(v); toast(`옆 줄에 ${BEADN[v]}을 넣었어요`); renderUI(true);});
+$("sseq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b) return; side.splice(+b.dataset.i,1); renderUI(true);});
 $("topOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; topS=b.dataset.v; renderUI(true);});
 $("cordOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; cordI=+b.dataset.i; renderUI(true);});
 $("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
@@ -269,10 +281,10 @@ function build(){
     const endY=Math.min(y-8,y0-30);
     cord([[0,-8],[0,endY]]);
     if(endS==="cap") capAt(0,endY); else knotEnd(0,endY);
-    const sv=side.filter(Boolean);
-    if(sv.length){ // 옆 줄: 매듭에서 오른쪽으로 내려와 갈색 비즈 사이에 참 (최대 2개)
-      const wmax=Math.max(...sv.map(id=>cdata.idx[id].size[0])); const sx=Math.max(20,(cdata.idx[ms[0]]?.size[0]||26)/2+wmax/2+2);
-      let sy=-34; beadB(sy,sx); sy-=4.8; for(const id of sv){ const c=charmMesh(id); c.g.position.set(sx,sy-c.h/2,0); group.add(c.g); sy-=c.h+0.6; } beadB(sy,sx); sy-=4.8;
+    const sv=side.filter(t=>!BEADN[t]);
+    if(side.length){ // 옆 줄: 매듭에서 오른쪽으로 내려와 순서대로 참·비즈 (참 최대 2개)
+      const wmax=sv.length?Math.max(...sv.map(id=>cdata.idx[id].size[0])):12; const sx=Math.max(20,(cdata.idx[ms[0]]?.size[0]||26)/2+wmax/2+2);
+      let sy=stack(side,sx,-34);
       const sEnd=Math.min(sy-26,endY);
       cord([[2,-7],[sx*0.55,-16],[sx,-27],[sx,sEnd]]);
       if(endS==="cap") capAt(sx,sEnd); else knotEnd(sx,sEnd);
