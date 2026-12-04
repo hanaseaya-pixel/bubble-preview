@@ -66,7 +66,7 @@ header p{margin:0;color:var(--muted)}
 .cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;max-width:380px;margin:0 auto;max-height:520px;overflow:auto;padding:2px}
 .ccard{font:inherit;color:var(--ink);text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--bg);min-width:0}
 .ccard:hover{border-color:var(--accent)}
-.ccard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:#fff}
+.ccard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--accent);background:#fff}
 .ccard .pick{font-size:12px;text-align:center;border-radius:999px;padding:3px 0;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
 .ccard[aria-pressed="true"] .pick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .ccard img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:9px}
@@ -267,7 +267,7 @@ let front=[], back=[];
 function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
 syncSet();
 function renderFlower(){ $("flSz").textContent=szText("redflower"); }
-function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=5" width="320" height="320" alt="${n} 참 비즈"><span class="pick">${charm===id?"선택됨":"선택"}</span></button>`).join(""); }
+function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=5" width="320" height="320" alt="${n} 참 비즈"></button>`).join(""); }
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
