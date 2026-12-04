@@ -147,8 +147,8 @@ const CHARMS=[["jesus","예수님"],["cross","십자가"],["bible","성경"],["a
 const CORDS=[["화이트","#F4F4F2","#1E1E1E"],["블랙","#1C1C1E","#EDEDED"]];
 const MAXN=3;
 /* 파일 색 → 실제 출력 색 (사진 기준) */
-const RECOLOR={"#7C4B00":"#8E5B47","#D48A41":"#D8A93A","#FFFF00":"#D8A93A","#D4B1DD":"#F2B4C4"};
-const GOLD="#D8A93A", BROWN="#7A4A33";
+const RECOLOR={"#7C4B00":"#8A4B36","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B1DD":"#F2A3B8","#FCECD6":"#F7D8BC","#FFE8B8":"#FFDB9A"};
+const GOLD="#D9A11E", BROWN="#6E3B26";
 const BGS=["#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
 let main=["jesus","cross","bible"], side="angel_boy", topS="knot", cordI=0, endS="cap", bgI=0;
@@ -191,7 +191,7 @@ const stage=$("stage"); let renderer,scene,camera,controls,group,cdata=null; con
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const mats={};
 function mat(hex,o){const k=hex+JSON.stringify(o||{}); if(mats[k]) return mats[k];
-  const isGold=hex===GOLD; return mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:lin(hex),roughness:isGold?0.35:0.75,metalness:isGold?0.45:0,flatShading:false},o||{}));}
+  const isGold=hex===GOLD; return mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:lin(hex),roughness:isGold?0.32:0.7,metalness:isGold?0.55:0,flatShading:false},o||{}));}
 function cgeo(id,part){const k=id+":"+part.o; if(gcache[k]) return gcache[k];
   const g=new THREE.BufferGeometry();
   g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(cdata.bin,part.o,part.v*3),3));
@@ -261,9 +261,9 @@ function initThree(){
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
   renderer.outputEncoding=THREE.sRGBEncoding; renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; stage.prepend(renderer.domElement);
   scene=new THREE.Scene(); camera=new THREE.PerspectiveCamera(28,1,1,5000);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x9a8f86,0.85));
-  const key=new THREE.DirectionalLight(0xffffff,0.75); key.position.set(-60,80,160); key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:600}); scene.add(key);
-  const rim=new THREE.DirectionalLight(0xffffff,0.35); rim.position.set(90,-40,80); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x6f6258,0.5));
+  const key=new THREE.DirectionalLight(0xffffff,1.05); key.position.set(-60,80,160); key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:600}); scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,0.25); rim.position.set(90,-40,80); scene.add(rim);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.ShadowMaterial({opacity:0.1})); ground.position.z=-0.3; ground.receiveShadow=true; scene.add(ground);
   group=new THREE.Group(); scene.add(group);
   controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.enablePan=false;
@@ -273,7 +273,7 @@ function initThree(){
 }
 /* 참 썸네일: 같은 렌더러로 한 장씩 찍어서 이미지로 */
 function makeThumbs(){ const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(160,160,false); R.outputEncoding=THREE.sRGBEncoding;
-  const S=new THREE.Scene(); S.add(new THREE.HemisphereLight(0xffffff,0x9a8f86,0.95)); const L=new THREE.DirectionalLight(0xffffff,0.6); L.position.set(-40,60,120); S.add(L);
+  const S=new THREE.Scene(); S.add(new THREE.HemisphereLight(0xffffff,0x6f6258,0.6)); const L=new THREE.DirectionalLight(0xffffff,0.95); L.position.set(-40,60,120); S.add(L);
   const C=new THREE.PerspectiveCamera(28,1,1,1000);
   for(const [id] of CHARMS){ const c=charmMesh(id); S.add(c.g); const s=Math.max(c.w,c.h)*1.08; const d=s/(2*Math.tan(14*Math.PI/180)); C.position.set(0,0,d+12); C.lookAt(0,0,5); R.render(S,C); THUMB[id]=R.domElement.toDataURL("image/png"); S.remove(c.g); }
   R.dispose(); }
