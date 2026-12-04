@@ -113,7 +113,7 @@ dl.sum dd{margin:0}
 <div class="wrap">
   <header>
     <h1>성물 참 키링 미리보기</h1>
-    <p>참과 줄 색, 고리 모양을 고르면 실제 모양을 미리 볼 수 있어요</p>
+    <p>참과 비즈, 줄 색을 고르면 실제 모양을 미리 볼 수 있어요</p>
   </header>
   <div class="grid">
     <div class="stage-col">
@@ -154,20 +154,12 @@ dl.sum dd{margin:0}
       </section>
 
       <section class="step">
-        <h2><span class="n">03</span>고리 모양</h2>
-        <div class="opts" id="topOpts">
-          <button type="button" class="opt" data-v="knot">매듭 고리</button>
-          <button type="button" class="opt" data-v="ring">금속 링</button>
-        </div>
-      </section>
-
-      <section class="step">
-        <h2><span class="n">04</span>줄 색상</h2>
+        <h2><span class="n">03</span>줄 색상</h2>
         <div class="opts" id="cordOpts"></div>
       </section>
 
       <section class="step">
-        <h2><span class="n">05</span>끝 마감</h2>
+        <h2><span class="n">04</span>끝 마감</h2>
         <div class="opts" id="endOpts">
           <button type="button" class="opt" data-v="cap">금색 마개</button>
           <button type="button" class="opt" data-v="bead">갈색 비즈 매듭</button>
@@ -179,7 +171,6 @@ dl.sum dd{margin:0}
         <dl class="sum">
           <dt>참</dt><dd id="sMain">—</dd>
           <dt>옆 줄 참</dt><dd id="sSide">—</dd>
-          <dt>고리</dt><dd id="sTop">—</dd>
           <dt>줄</dt><dd id="sCord">—</dd>
           <dt>끝</dt><dd id="sEnd">—</dd>
         </dl>
@@ -223,18 +214,15 @@ function renderUI(rebuild){
   const sv=side.filter(t=>!BEADN[t]);
   $("sseq").innerHTML=seqHTML(side,"옆 줄 없음 · 아래에서 고르면 옆 줄이 생겨요");
   $("sgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${sv.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
-  $("sideStep").hidden=topS!=="knot";
-  for(const b of $("topOpts").children) b.setAttribute("aria-pressed",b.dataset.v===topS);
   $("cordOpts").innerHTML=CORDS.map(([n,h,s],i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h};box-shadow:inset 0 0 0 3px ${h},inset 0 0 0 5px ${s}"></i>${n}</button>`).join("");
   for(const b of $("endOpts").children) b.setAttribute("aria-pressed",b.dataset.v===endS);
   $("bgPick").innerHTML="배경 "+BGS.map((h,i)=>`<button type="button" data-i="${i}" aria-pressed="${bgI===i}" aria-label="배경 ${i+1}" style="background:${h}"></button>`).join("");
   const ms=main;
   $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
-  $("sSide").textContent=topS==="knot"&&side.length?side.map(t=>cname(t)).join(" → "):"없음";
-  $("sTop").textContent=topS==="knot"?"매듭 고리":"금속 링";
+  $("sSide").textContent=side.length?side.map(t=>cname(t)).join(" → "):"없음";
   $("sCord").textContent=CORDS[cordI][0];
   $("sEnd").textContent=endS==="cap"?"금색 마개":"갈색 비즈 매듭";
-  $("hud").textContent=`참 ${ms.length+(topS==="knot"?sv.length:0)}개`;
+  $("hud").textContent=`참 ${ms.length+sv.length}개`;
   $("stage").style.background=BGS[bgI];
   if(rebuild) build();
 }
@@ -269,7 +257,6 @@ $("sbeadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if
   if(v==="clr"){side=[]; renderUI(true); return;}
   if(side.length>=8){toast("더 넣을 수 없어요");return;} side.push(v); toast(`옆 줄에 ${BEADN[v]}을 넣었어요`); renderUI(true);});
 $("sseq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b||Date.now()-dragAt<400) return; side.splice(+b.dataset.i,1); renderUI(true);});
-$("topOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; topS=b.dataset.v; renderUI(true);});
 $("cordOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; cordI=+b.dataset.i; renderUI(true);});
 $("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
 $("bgPick").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; bgI=+b.dataset.i; renderUI(false);});
@@ -317,26 +304,24 @@ function build(){
   if(!cdata||!renderer) return;
   while(group.children.length){const o=group.children.pop(); if(o.geometry&&!Object.values(gcache).includes(o.geometry)) o.geometry.dispose?.();}
   const ms=charmsOf();
-  if(topS==="knot"){
-    // 위 고리 + 매듭
-    cord([[-2.6,-1],[-6.5,12],[-6,26],[0,33],[6,26],[6.5,12],[2.6,-1]]);
+  const sv=side.filter(t=>!BEADN[t]);
+  // 맨 위 금속 링 (한 줄·두 줄 공통)
+  add(new THREE.TorusGeometry(12,1.7,18,72),mat("#C9CCD3",{metalness:0.85,roughness:0.25}),0,17,ZC);
+  if(side.length){
+    // 두 줄: 링에 걸린 줄 고리 + 보이는 매듭, 매듭에서 두 갈래
+    cord([[-2.6,-1],[-5,4],[-3,8.5,ZC-2.5],[0,9.5,ZC-3],[3,8.5,ZC-2.5],[5,4],[2.6,-1]]);
     add(new THREE.SphereGeometry(5.2,24,16),cordMatSolid(),-1.2,-2.5); add(new THREE.SphereGeometry(4.8,24,16),cordMatSolid(),1.6,-5.5); add(new THREE.SphereGeometry(4.4,24,16),cordMatSolid(),-0.4,-8.6);
-    let y=-12;
-    const y0=y; y=stack(seq,0,y);
+    let y=-12; const y0=y; y=stack(seq,0,y);
     const endY=Math.min(y-8,y0-30);
     cord([[0,-8],[0,endY]]);
     if(endS==="cap") capAt(0,endY); else knotEnd(0,endY);
-    const sv=side.filter(t=>!BEADN[t]);
-    if(side.length){ // 옆 줄: 매듭에서 오른쪽으로 내려와 순서대로 참·비즈 (참 최대 2개)
-      const wmax=sv.length?Math.max(...sv.map(id=>cdata.idx[id].size[0])):12; const sx=Math.max(20,(cdata.idx[ms[0]]?.size[0]||26)/2+wmax/2+2);
-      let sy=stack(side,sx,-34);
-      const sEnd=Math.min(sy-26,endY);
-      cord([[2,-7],[sx*0.55,-16],[sx,-27],[sx,sEnd]]);
-      if(endS==="cap") capAt(sx,sEnd); else knotEnd(sx,sEnd);
-    }
+    const wmax=sv.length?Math.max(...sv.map(id=>cdata.idx[id].size[0])):12; const sx=Math.max(20,(cdata.idx[ms[0]]?.size[0]||26)/2+wmax/2+2);
+    let sy=stack(side,sx,-34);
+    const sEnd=Math.min(sy-26,endY);
+    cord([[2,-7],[sx*0.55,-16],[sx,-27],[sx,sEnd]]);
+    if(endS==="cap") capAt(sx,sEnd); else knotEnd(sx,sEnd);
   }else{
-    // 금속 링 + 감긴 줄 + 금색 비즈 2개
-    add(new THREE.TorusGeometry(12,1.7,18,72),mat("#C9CCD3",{metalness:0.85,roughness:0.25}),0,17,ZC);
+    // 한 줄: 링 + 감긴 줄
     add(new THREE.CylinderGeometry(4.2,4.2,7,24),cordMatSolid(),0,2.5);
     let y=-1;
     y=stack(seq,0,y);
