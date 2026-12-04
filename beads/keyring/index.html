@@ -585,7 +585,11 @@ if(NAVER){ const one=$("oneName");
   one.addEventListener("input",()=>{ const p=one.value.toUpperCase().trim().split(/\s+/).filter(Boolean); const parts=[p[0]||"",p[1]||"",p.slice(2).join("")];
     tx.forEach((t,i)=>t.value=parts[i]); renderUI(true); try{fit(view);}catch(e){} sync(); });
   one.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); one.blur();}});
-  sync(); }
+  sync();
+  /* 순서: 이름 → 줄 색상 → 참 고르기 → 고른 내용 */
+  const chSt=$("cgrid").closest(".step"), cdSt=$("cdSw").closest(".step"); chSt.parentNode.insertBefore(cdSt,chSt);
+  document.querySelectorAll(".steps > .step").forEach((st,i)=>{const n=st.querySelector("h2 .n"); if(n) n.textContent=String(i+1).padStart(2,"0");});
+  const dl=document.querySelector(".sum"), cdT=$("sCord").previousElementSibling, chT=$("sCharm").previousElementSibling; dl.insertBefore(cdT,chT); dl.insertBefore($("sCord"),chT); }
 $("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
 renderUI(false);
 { const q=new URLSearchParams(location.search).get("code")||decodeURIComponent(location.hash.slice(1)); if(q&&/K1\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
