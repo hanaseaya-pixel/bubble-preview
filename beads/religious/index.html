@@ -55,6 +55,17 @@ header p{margin:4px 0 0;color:var(--muted)}
 .ccard img{width:100%;height:100%;object-fit:contain}
 .ccard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--accent);background:#C7D2E0}
 .ccard.none{font-size:12px;color:#4F5B6B}
+.seq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:72px;padding:8px;border:2px dashed var(--line);border-radius:12px;background:#FBF8F4;margin-bottom:8px}
+.seq .empty{color:var(--muted);font-size:13px;margin:auto}
+.tok{font:inherit;position:relative;width:58px;height:58px;border-radius:10px;border:1px solid #C9D3DF;background:#D8E0EA;padding:3px;cursor:pointer;flex:none}
+.tok img{width:100%;height:100%;object-fit:contain;display:block}
+.tok .x{position:absolute;right:1px;top:-3px;font-size:12px;color:#4F5B6B}
+.tok.bd{width:30px;height:58px;display:grid;place-items:center;padding:0}
+.tok.bd i{display:block;width:20px;height:12px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.seq .ar{color:var(--muted);font-size:12px}
+h3.sub{font-size:14px;margin:14px 0 8px;display:flex;align-items:baseline;gap:6px}
+h3.sub .n2{font-family:var(--display);font-weight:400;color:var(--accent)}
+h3.sub small{font-size:12px;font-weight:500;color:var(--muted)}
 dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
 dl.sum dt{color:var(--muted)}
 dl.sum dd{margin:0}
@@ -84,10 +95,17 @@ dl.sum dd{margin:0}
 
     <div class="steps">
       <section class="step">
-        <h2><span class="n">01</span>참 고르기 <small>최대 3개 · 위에서부터 순서대로</small></h2>
-        <div class="slots" id="slots"></div>
+        <h2><span class="n">01</span>참 · 비즈 구성 <small>위에서부터 순서대로</small></h2>
+        <div class="seq" id="seq" aria-label="꿰는 순서"></div>
+        <p class="note" style="margin:-4px 0 4px">누른 순서대로 위에서부터 꿰어져요 · 위 칸에서 누르면 빠져요</p>
+        <h3 class="sub"><span class="n2">01-1</span> 참 고르기 <small>최대 3개</small></h3>
         <div class="cgrid" id="cgrid" role="group" aria-label="참 선택"></div>
-        <p class="note" style="margin:8px 0 0">참을 누르면 빈 칸에 차례로 들어가요 · 칸을 누르면 빠져요</p>
+        <h3 class="sub"><span class="n2">01-2</span> 비즈 넣기 <small>참 사이사이에 넣어요</small></h3>
+        <div class="opts" id="beadOpts">
+          <button type="button" class="opt" data-b="g"><i style="background:#D9A11E"></i>＋ 금색 링</button>
+          <button type="button" class="opt" data-b="b"><i style="background:#5E301F"></i>＋ 갈색 링</button>
+          <button type="button" class="opt" data-b="clr" style="margin-left:auto">모두 지우기</button>
+        </div>
       </section>
 
       <section class="step" id="sideStep">
@@ -152,12 +170,15 @@ const RECOLOR={"#7C4B00":"#70392A","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B
 const GOLD="#D9A11E", BROWN="#5E301F";
 const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
-let main=["jesus","cross","bible"], side=["angel_boy",null], topS="knot", cordI=0, endS="cap", bgI=0;
-const cname=id=>(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
+let seq=["g","jesus","cross","bible"], side=["angel_boy",null], topS="knot", cordI=0, endS="cap", bgI=0;
+const BEADN={g:"금색 링",b:"갈색 링"}, MAXT=12;
+const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
+const charmsOf=()=>seq.filter(t=>!BEADN[t]);
 
 /* ---------- UI ---------- */
 function renderUI(rebuild){
-  $("slots").innerHTML=[0,1,2].map(i=>{const id=main[i];return `<button type="button" class="slot${id?" on":""}" data-i="${i}" aria-label="${i+1}번 칸${id?" "+cname(id)+" (누르면 빠져요)":" 비어 있음"}"><b>${i+1}</b>${id?`<img src="${THUMB[id]||""}" alt=""><span class="x">✕</span>`:"비어 있음"}</button>`;}).join("");
+  const main=charmsOf();
+  $("seq").innerHTML=seq.length?seq.map((t,i)=>(i?`<span class="ar" aria-hidden="true">›</span>`:"")+(BEADN[t]?`<button type="button" class="tok bd" data-i="${i}" aria-label="${i+1}번째 ${BEADN[t]} (누르면 빠져요)"><i style="background:${t==="g"?GOLD:BROWN}"></i></button>`:`<button type="button" class="tok" data-i="${i}" aria-label="${i+1}번째 ${cname(t)} (누르면 빠져요)"><img src="${THUMB[t]||""}" alt=""><span class="x">✕</span></button>`)).join(""):`<span class="empty">아래에서 참과 비즈를 골라 주세요</span>`;
   $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${main.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
   const sv=side.filter(Boolean);
   $("sslots").innerHTML=[0,1].map(i=>{const id=side[i];return `<button type="button" class="slot${id?" on":""}" data-i="${i}" aria-label="옆 줄 ${i+1}번 칸${id?" "+cname(id)+" (누르면 빠져요)":" 비어 있음"}"><b>${i+1}</b>${id?`<img src="${THUMB[id]||""}" alt=""><span class="x">✕</span>`:"비어 있음"}</button>`;}).join("");
@@ -167,8 +188,8 @@ function renderUI(rebuild){
   $("cordOpts").innerHTML=CORDS.map(([n,h,s],i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h};box-shadow:inset 0 0 0 3px ${h},inset 0 0 0 5px ${s}"></i>${n}</button>`).join("");
   for(const b of $("endOpts").children) b.setAttribute("aria-pressed",b.dataset.v===endS);
   $("bgPick").innerHTML="배경 "+BGS.map((h,i)=>`<button type="button" data-i="${i}" aria-pressed="${bgI===i}" aria-label="배경 ${i+1}" style="background:${h}"></button>`).join("");
-  const ms=main.filter(Boolean);
-  $("sMain").textContent=ms.length?ms.map((id,i)=>`${i+1}. ${cname(id)}`).join(" · "):"—";
+  const ms=main;
+  $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
   $("sSide").textContent=topS==="knot"&&sv.length?sv.map((id,i)=>`${i+1}. ${cname(id)}`).join(" · "):"없음";
   $("sTop").textContent=topS==="knot"?"매듭 고리":"금속 링";
   $("sCord").textContent=CORDS[cordI][0];
@@ -179,10 +200,13 @@ function renderUI(rebuild){
 }
 const toast=t=>{$("toast").textContent=t; clearTimeout(toast.t); toast.t=setTimeout(()=>$("toast").textContent="",3000);};
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!b) return; const id=b.dataset.id;
-  const at=main.indexOf(id); if(at>=0){main[at]=null;}
-  else{const k=main.findIndex(x=>!x); if(k<0){toast(`참은 ${MAXN}개까지예요 · 위 칸을 눌러 빼 주세요`);return;} main[k]=id;}
-  main=main.filter(Boolean); while(main.length<MAXN) main.push(null); renderUI(true);});
-$("slots").addEventListener("click",e=>{const b=e.target.closest(".slot"); if(!b) return; main[+b.dataset.i]=null; main=main.filter(Boolean); while(main.length<MAXN) main.push(null); renderUI(true);});
+  const at=seq.indexOf(id); if(at>=0){seq.splice(at,1); renderUI(true); return;}
+  if(charmsOf().length>=MAXN){toast(`참은 ${MAXN}개까지예요 · 위 칸에서 눌러 빼 주세요`);return;}
+  if(seq.length>=MAXT){toast("더 넣을 수 없어요");return;} seq.push(id); renderUI(true);});
+$("beadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; const v=b.dataset.b;
+  if(v==="clr"){seq=[]; renderUI(true); return;}
+  if(seq.length>=MAXT){toast("더 넣을 수 없어요");return;} seq.push(v); toast(`${BEADN[v]}을 넣었어요`); renderUI(true);});
+$("seq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b) return; seq.splice(+b.dataset.i,1); renderUI(true);});
 const packSide=()=>{side=side.filter(Boolean); while(side.length<2) side.push(null);};
 $("sgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!b) return; const id=b.dataset.id;
   if(!id){side=[null,null];} else { const at=side.indexOf(id); if(at>=0) side[at]=null; else { const k=side.findIndex(x=>!x); if(k<0){toast("옆 줄 참은 2개까지예요 · 위 칸을 눌러 빼 주세요");return;} side[k]=id; } }
@@ -225,20 +249,23 @@ function capAt(x,y){ // 금색 마개: 위쪽 원통 + 아래 반구 (y = 마개
   const s=add(new THREE.SphereGeometry(4.6,36,18,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(GOLD),x,y-11); return y-15.6; }
 function knotEnd(x,y){ beadB(y,x); add(new THREE.SphereGeometry(3.4,20,14),cordMatSolid(),x,y-7.5); }
 const cordMatSolid=()=>{const t=cordTex(cordI).clone(); t.needsUpdate=true; t.repeat.set(3,2); return new THREE.MeshStandardMaterial({map:t,roughness:0.9});};
-function stack(ids,x,y,gapGold){ // 위→아래로 참을 꿴다. y=첫 참 윗면. 반환: 마지막 아래 y
-  ids.forEach((id,i)=>{ if(i>0&&gapGold){spacer(y,GOLD,x,4.2,4.6); y-=4.6;}
-    const c=charmMesh(id); c.g.position.set(x,y-c.h/2,0); group.add(c.g); y-=c.h+(gapGold?0.4:0.6); });
+function stack(toks,x,y){ // 위→아래로 참·비즈를 순서대로 꿴다. y=맨 위. 반환: 맨 아래 y
+  for(const t of toks){
+    if(t==="g"){ spacer(y,GOLD,x); y-=5.0; }
+    else if(t==="b"){ beadB(y,x); y-=4.8; }
+    else { const c=charmMesh(t); c.g.position.set(x,y-c.h/2,0); group.add(c.g); y-=c.h+0.6; }
+  }
   return y; }
 function build(){
   if(!cdata||!renderer) return;
   while(group.children.length){const o=group.children.pop(); if(o.geometry&&!Object.values(gcache).includes(o.geometry)) o.geometry.dispose?.();}
-  const ms=main.filter(Boolean);
+  const ms=charmsOf();
   if(topS==="knot"){
     // 위 고리 + 매듭
     cord([[-2.6,-1],[-6.5,12],[-6,26],[0,33],[6,26],[6.5,12],[2.6,-1]]);
     add(new THREE.SphereGeometry(5.2,24,16),cordMatSolid(),-1.2,-2.5); add(new THREE.SphereGeometry(4.8,24,16),cordMatSolid(),1.6,-5.5); add(new THREE.SphereGeometry(4.4,24,16),cordMatSolid(),-0.4,-8.6);
-    let y=-12; spacer(y,GOLD); y-=5.2;
-    const y0=y; y=stack(ms,0,y,false);
+    let y=-12;
+    const y0=y; y=stack(seq,0,y);
     const endY=Math.min(y-8,y0-30);
     cord([[0,-8],[0,endY]]);
     if(endS==="cap") capAt(0,endY); else knotEnd(0,endY);
@@ -254,9 +281,9 @@ function build(){
     // 금속 링 + 감긴 줄 + 금색 비즈 2개
     add(new THREE.TorusGeometry(12,1.7,18,72),mat("#C9CCD3",{metalness:0.85,roughness:0.25}),0,17,ZC);
     add(new THREE.CylinderGeometry(4.2,4.2,7,24),cordMatSolid(),0,2.5);
-    let y=-1; spacer(y,GOLD); y-=4.8; spacer(y,GOLD); y-=5.2;
-    y=stack(ms,0,y,true);
-    if(endS==="cap"){ spacer(y,GOLD,0,4.2,4.6); y-=4.6; const e=y-14; cord([[0,0],[0,e]]); capAt(0,e); }
+    let y=-1;
+    y=stack(seq,0,y);
+    if(endS==="cap"){ const e=y-14; cord([[0,0],[0,e]]); capAt(0,e); }
     else { cord([[0,0],[0,y]]); const a=y-22; cord([[0,y+2],[-3,y-6],[-7,a]]); cord([[0,y+2],[3,y-6],[7,a+3]]); knotEnd(-7,a+6); knotEnd(7,a+9); }
   }
   fitCam();
