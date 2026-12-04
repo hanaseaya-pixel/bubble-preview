@@ -148,6 +148,7 @@ header p{margin:0;color:var(--muted)}
 .embed .noemb{display:none!important}
 .embed .stage{transform-origin:top right;position:relative}
 .embed .stage.pip{z-index:40}
+.embed .stage.pip::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 75px);height:150px;border:2px solid #B9A3EA;border-radius:14px;box-sizing:border-box;pointer-events:none}
 .embed .stage.pip .hud{display:none}
 .step.flash{animation:stepFlash 1.6s ease-out}
 @keyframes stepFlash{0%,40%{box-shadow:0 0 0 4px #2F7BEA}100%{box-shadow:0 0 0 0 rgba(47,123,234,0)}}
