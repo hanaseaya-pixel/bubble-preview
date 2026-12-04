@@ -267,7 +267,7 @@ let front=[], back=[];
 function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
 syncSet();
 function renderFlower(){ $("flSz").textContent=szText("redflower"); }
-function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=5" width="320" height="320" alt="${n} 참 비즈"><b>${n}</b><span class="sz">${szText(id)}</span><span class="pick">${charm===id?"선택됨":"선택"}</span></button>`).join(""); }
+function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=5" width="320" height="320" alt="${n} 참 비즈"><span class="pick">${charm===id?"선택됨":"선택"}</span></button>`).join(""); }
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
