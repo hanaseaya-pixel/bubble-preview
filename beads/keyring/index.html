@@ -138,6 +138,11 @@ header p{margin:0;color:var(--muted)}
     <p>O링 · 끈 · 캐릭터 참 1 · 꽃 비즈 2 · 알파벳 5 · 기타 비즈 2~3개 · 4,500원 (비즈 추가 개당 +500원)</p>
   </header>
 
+  <div class="setbox" id="codeLook" style="display:block;margin:0 0 14px">
+    <strong>주문 코드 조회</strong> <span class="note">(사장님용)</span> <span class="note">· 주문 메모를 통째로 붙여넣어도 돼요</span>
+    <div class="row"><input id="codeIn" class="nin" type="text" placeholder="K1.… 코드 붙여넣기" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font-size:14px"><button class="btn primary" type="button" id="codeGo">불러오기</button></div>
+    <div class="row" id="codeList"></div>
+  </div>
   <div class="grid">
     <div class="stage-col">
       <div class="stage" id="stage">
@@ -212,11 +217,6 @@ header p{margin:0;color:var(--muted)}
         </div>
         <label class="note" for="copyText" id="copyNote" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
         <textarea class="copybox" id="copyText" readonly></textarea>
-        <div class="setbox" id="codeLook" style="display:block;margin-top:14px">
-          <strong>주문 코드 조회</strong> <span class="note">· 주문 메모를 통째로 붙여넣어도 돼요</span>
-          <div class="row"><input id="codeIn" class="nin" type="text" placeholder="K1.… 코드 붙여넣기" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font-size:14px"><button class="btn primary" type="button" id="codeGo">불러오기</button></div>
-          <div class="row" id="codeList"></div>
-        </div>
       </section>
     </div>
   </div>
