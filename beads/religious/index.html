@@ -163,8 +163,8 @@ dl.sum dd{margin:0}
       <section class="step">
         <h2><span class="n">04</span>끝 마감</h2>
         <div class="opts" id="endOpts">
-          <button type="button" class="opt" data-v="cap">금색 마개</button>
-          <button type="button" class="opt" data-v="bead">갈색 비즈 매듭</button>
+          <button type="button" class="opt" data-v="bead">갈색 비즈 매듭 (기본)</button>
+          <button type="button" class="opt" data-v="cap">금색 마개 <small style="font-weight:500;color:var(--muted)">(완성품 제작 요청 시 선택 가능)</small></button>
         </div>
       </section>
 
@@ -202,7 +202,7 @@ const RECOLOR={"#7C4B00":"#70392A","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B
 const GOLD="#D9A11E", BROWN="#5E301F";
 const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
-let seq=["g","jesus","cross","bible"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="cap", bgI=0;
+let seq=["g","jesus","cross","bible"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="bead", bgI=0;
 const BEADN={g:"금색 링",b:"갈색 링"}, MAXT=12;
 const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
 const charmsOf=()=>seq.filter(t=>!BEADN[t]);
@@ -223,7 +223,7 @@ function renderUI(rebuild){
   $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
   $("sSide").textContent=side.length?side.map(t=>cname(t)).join(" → "):"없음";
   $("sCord").textContent=CORDS[cordI][0];
-  $("sEnd").textContent=endS==="cap"?"금색 마개":"갈색 비즈 매듭";
+  $("sEnd").textContent=endS==="cap"?"금색 마개 (완성품 제작 요청 시)":"갈색 비즈 매듭";
   $("hud").textContent=`참 ${ms.length+sv.length}개`;
   $("stage").style.background=BGS[bgI];
   if(rebuild) build();
