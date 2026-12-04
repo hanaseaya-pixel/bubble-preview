@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성물 참 키링 미리보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: tall 3D stage (vertical keyring) left, numbered option steps right; stacks on phones */
+:root{
+  --bg:#F6F2EC; --panel:#FFFFFF; --ink:#2B2420; --muted:#76695F; --line:#E8DFD4;
+  --accent:#9A6B3F; --accent-ink:#FFFFFF; --gold:#C99A2E; --stage:#FFFFFF;
+  --display:"Jua","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+header{margin-bottom:16px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage-col{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:760px){.stage-col{position:static}}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:18px;aspect-ratio:3/4;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.hud{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);pointer-events:none}
+.bgpick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.bgpick button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.bgpick button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 10px;font-weight:700}
+.step h2 .n{font-family:var(--display);font-weight:400;color:var(--accent);font-size:18px}
+.step h2 small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.note{color:var(--muted);font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:14px;border:1px solid var(--line);background:#FBF8F4;color:var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:#fff;font-weight:700}
+.opt i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.slot{font:inherit;position:relative;border:2px dashed var(--line);border-radius:12px;background:#FBF8F4;aspect-ratio:1/1;display:grid;place-items:center;cursor:pointer;color:var(--muted);font-size:12px;padding:4px}
+.slot.on{border-style:solid;border-color:var(--accent);background:#fff}
+.slot img{width:100%;height:100%;object-fit:contain}
+.slot b{position:absolute;left:6px;top:4px;font-family:var(--display);font-weight:400;color:var(--accent);font-size:15px}
+.slot .x{position:absolute;right:4px;top:2px;font-size:14px;color:var(--muted)}
+.cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ccard{font:inherit;border:1px solid var(--line);border-radius:12px;background:#FBF8F4;padding:4px;cursor:pointer;aspect-ratio:1/1;display:grid;place-items:center}
+.ccard img{width:100%;height:100%;object-fit:contain}
+.ccard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--accent);background:#fff}
+.ccard.none{font-size:12px;color:var(--muted)}
+dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
+dl.sum dt{color:var(--muted)}
+dl.sum dd{margin:0}
+.toast{font-size:13px;color:var(--accent);min-height:20px;margin-top:6px}
+/* 쇼핑몰 상세설명 안(iframe) */
+.embed header{display:none}
+.embed .wrap{padding:8px 0 12px}
+@media (min-width:480px){.embed .wrap{padding:8px}}
+.embed .grid{grid-template-columns:minmax(0,1fr)}
+.embed .stage-col{position:static}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>성물 참 키링 미리보기</h1>
+    <p>참과 줄 색, 고리 모양을 고르면 실제 모양을 미리 볼 수 있어요</p>
+  </header>
+  <div class="grid">
+    <div class="stage-col">
+      <div class="stage" id="stage">
+        <div class="loading" id="loading">3D 모델 불러오는 중…</div>
+        <div class="hud"><span id="hud">—</span><span id="hudR">드래그로 돌려보기</span></div>
+      </div>
+      <div class="bgpick" id="bgPick" role="group" aria-label="미리보기 배경 색">배경</div>
+    </div>
+
+    <div class="steps">
+      <section class="step">
+        <h2><span class="n">01</span>참 고르기 <small>최대 3개 · 위에서부터 순서대로</small></h2>
+        <div class="slots" id="slots"></div>
+        <div class="cgrid" id="cgrid" role="group" aria-label="참 선택"></div>
+        <p class="note" style="margin:8px 0 0">참을 누르면 빈 칸에 차례로 들어가요 · 칸을 누르면 빠져요</p>
+      </section>
+
+      <section class="step" id="sideStep">
+        <h2><span class="n">02</span>옆 줄 참 <small>선택</small></h2>
+        <div class="cgrid" id="sgrid" role="group" aria-label="옆 줄 참 선택"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">03</span>고리 모양</h2>
+        <div class="opts" id="topOpts">
+          <button type="button" class="opt" data-v="knot">매듭 고리</button>
+          <button type="button" class="opt" data-v="ring">금속 링</button>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">04</span>줄 색상</h2>
+        <div class="opts" id="cordOpts"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">05</span>끝 마감</h2>
+        <div class="opts" id="endOpts">
+          <button type="button" class="opt" data-v="cap">금색 마개</button>
+          <button type="button" class="opt" data-v="bead">갈색 비즈 매듭</button>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">06</span>주문 내용</h2>
+        <dl class="sum">
+          <dt>참</dt><dd id="sMain">—</dd>
+          <dt>옆 줄 참</dt><dd id="sSide">—</dd>
+          <dt>고리</dt><dd id="sTop">—</dd>
+          <dt>줄</dt><dd id="sCord">—</dd>
+          <dt>끝</dt><dd id="sEnd">—</dd>
+        </dl>
+        <div class="toast" id="toast" role="status"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const EMBED=/[?&]embed/.test(location.search);
+if(EMBED){
+  document.documentElement.classList.add("embed");
+  const send=()=>{try{parent.postMessage({bubblePreviewHeight:Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)},"*");}catch(e){}};
+  new ResizeObserver(send).observe(document.body); window.addEventListener("load",send);
+}
+/* ===== 가게에서 바꾸는 설정 (순서 바꾸지 말 것: 나중에 주문 코드에 쓰여요) ===== */
+const CHARMS=[["jesus","예수님"],["cross","십자가"],["bible","성경"],["angel_boy","천사 (남)"],["angel_girl","천사 (여)"],
+  ["dove","비둘기"],["heart","날개 하트"],["chalice","성작"],["candle","촛불"],["pope","교황님"]];
+const CORDS=[["화이트","#F4F4F2","#1E1E1E"],["블랙","#1C1C1E","#EDEDED"]];
+const MAXN=3;
+/* 파일 색 → 실제 출력 색 (사진 기준) */
+const RECOLOR={"#7C4B00":"#8E5B47","#D48A41":"#D8A93A","#FFFF00":"#D8A93A","#D4B1DD":"#F2B4C4"};
+const GOLD="#D8A93A", BROWN="#7A4A33";
+const BGS=["#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
+/* 상태 */
+let main=["jesus","cross","bible"], side="angel_boy", topS="knot", cordI=0, endS="cap", bgI=0;
+const cname=id=>(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
+
+/* ---------- UI ---------- */
+function renderUI(rebuild){
+  $("slots").innerHTML=[0,1,2].map(i=>{const id=main[i];return `<button type="button" class="slot${id?" on":""}" data-i="${i}" aria-label="${i+1}번 칸${id?" "+cname(id)+" (누르면 빠져요)":" 비어 있음"}"><b>${i+1}</b>${id?`<img src="${THUMB[id]||""}" alt=""><span class="x">✕</span>`:"비어 있음"}</button>`;}).join("");
+  $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${main.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
+  $("sgrid").innerHTML=`<button type="button" class="ccard none" data-id="" aria-pressed="${!side}">없음</button>`+CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${side===id}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
+  $("sideStep").hidden=top!=="knot";
+  for(const b of $("topOpts").children) b.setAttribute("aria-pressed",b.dataset.v===topS);
+  $("cordOpts").innerHTML=CORDS.map(([n,h,s],i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h};box-shadow:inset 0 0 0 3px ${h},inset 0 0 0 5px ${s}"></i>${n}</button>`).join("");
+  for(const b of $("endOpts").children) b.setAttribute("aria-pressed",b.dataset.v===endS);
+  $("bgPick").innerHTML="배경 "+BGS.map((h,i)=>`<button type="button" data-i="${i}" aria-pressed="${bgI===i}" aria-label="배경 ${i+1}" style="background:${h}"></button>`).join("");
+  const ms=main.filter(Boolean);
+  $("sMain").textContent=ms.length?ms.map((id,i)=>`${i+1}. ${cname(id)}`).join(" · "):"—";
+  $("sSide").textContent=topS==="knot"&&side?cname(side):"없음";
+  $("sTop").textContent=topS==="knot"?"매듭 고리":"금속 링";
+  $("sCord").textContent=CORDS[cordI][0];
+  $("sEnd").textContent=endS==="cap"?"금색 마개":"갈색 비즈 매듭";
+  $("hud").textContent=`참 ${ms.length+(topS==="knot"&&side?1:0)}개`;
+  $("stage").style.background=BGS[bgI];
+  if(rebuild) build();
+}
+const toast=t=>{$("toast").textContent=t; clearTimeout(toast.t); toast.t=setTimeout(()=>$("toast").textContent="",3000);};
+$("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!b) return; const id=b.dataset.id;
+  const at=main.indexOf(id); if(at>=0){main[at]=null;}
+  else{const k=main.findIndex(x=>!x); if(k<0){toast(`참은 ${MAXN}개까지예요 · 위 칸을 눌러 빼 주세요`);return;} main[k]=id;}
+  main=main.filter(Boolean); while(main.length<MAXN) main.push(null); renderUI(true);});
+$("slots").addEventListener("click",e=>{const b=e.target.closest(".slot"); if(!b) return; main[+b.dataset.i]=null; main=main.filter(Boolean); while(main.length<MAXN) main.push(null); renderUI(true);});
+$("sgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!b) return; side=b.dataset.id||null; renderUI(true);});
+$("topOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; topS=b.dataset.v; renderUI(true);});
+$("cordOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; cordI=+b.dataset.i; renderUI(true);});
+$("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
+$("bgPick").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; bgI=+b.dataset.i; renderUI(false);});
+
+/* ---------- 3D ---------- */
+const stage=$("stage"); let renderer,scene,camera,controls,group,cdata=null; const THUMB={}; const gcache={};
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+const mats={};
+function mat(hex,o){const k=hex+JSON.stringify(o||{}); if(mats[k]) return mats[k];
+  const isGold=hex===GOLD; return mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:lin(hex),roughness:isGold?0.35:0.75,metalness:isGold?0.45:0,flatShading:false},o||{}));}
+function cgeo(id,part){const k=id+":"+part.o; if(gcache[k]) return gcache[k];
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(cdata.bin,part.o,part.v*3),3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(cdata.bin,part.o+part.v*12,part.t*3),1));
+  g.computeVertexNormals(); return gcache[k]=g;}
+function charmMesh(id){const cd=cdata.idx[id]; const g=new THREE.Group();
+  for(const p of cd.parts){const hex=RECOLOR[p.color.toUpperCase()]||p.color; const m=new THREE.Mesh(cgeo(id,p),mat(hex,{flatShading:true})); m.castShadow=true; g.add(m);}
+  return {g,w:cd.size[0],h:cd.size[1],d:cd.size[2]};}
+/* 줄 무늬 텍스처 (파라코드 느낌) */
+const texCache={};
+function cordTex(i){ if(texCache[i]) return texCache[i]; const [,base,dash]=CORDS[i]; const c=document.createElement("canvas"); c.width=128; c.height=64; const x=c.getContext("2d");
+  x.fillStyle=base; x.fillRect(0,0,128,64); x.fillStyle=dash; for(let k=-2;k<4;k++){x.save(); x.translate(k*48,0); x.beginPath(); x.moveTo(10,0); x.lineTo(22,0); x.lineTo(34,64); x.lineTo(22,64); x.closePath(); x.fill(); x.restore();}
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return texCache[i]=t; }
+const R_CORD=2.3, ZC=5.3;
+function cord(pts,closed){ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]===undefined?ZC:p[2])),!!closed);
+  const len=curve.getLength(); const t=cordTex(cordI).clone(); t.needsUpdate=true; t.repeat.set(Math.max(1,len/14),1);
+  const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,Math.round(len*1.5)),R_CORD,14,!!closed),new THREE.MeshStandardMaterial({map:t,roughness:0.9}));
+  m.castShadow=true; group.add(m); return m; }
+function add(geo,m,x,y,z,rx){const o=new THREE.Mesh(geo,m); o.position.set(x,y,z===undefined?ZC:z); if(rx) o.rotation.x=rx; o.castShadow=true; group.add(o); return o;}
+const spacer=(y,hex,x=0,h=4.6,r=5.2)=>add(new THREE.CylinderGeometry(r,r,h,36),mat(hex),x,y-h/2);
+const beadB=(y,x=0)=>{ const g=new THREE.CylinderGeometry(5.6,5.6,4.4,36); return add(g,mat(BROWN),x,y-2.2); };
+function capAt(x,y){ // 금색 마개: 위쪽 원통 + 아래 반구 (y = 마개 윗면)
+  add(new THREE.CylinderGeometry(4.6,4.6,11,36),mat(GOLD),x,y-5.5);
+  const s=add(new THREE.SphereGeometry(4.6,36,18,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(GOLD),x,y-11); return y-15.6; }
+function knotEnd(x,y){ beadB(y,x); add(new THREE.SphereGeometry(3.4,20,14),cordMatSolid(),x,y-7.5); }
+const cordMatSolid=()=>new THREE.MeshStandardMaterial({color:lin(CORDS[cordI][1]),roughness:0.9});
+function stack(ids,x,y,gapGold){ // 위→아래로 참을 꿴다. y=첫 참 윗면. 반환: 마지막 아래 y
+  ids.forEach((id,i)=>{ if(i>0&&gapGold){spacer(y,GOLD,x,4.2,4.6); y-=4.6;}
+    const c=charmMesh(id); c.g.position.set(x,y-c.h/2,0); group.add(c.g); y-=c.h+(gapGold?0.4:0.6); });
+  return y; }
+function build(){
+  if(!cdata||!renderer) return;
+  while(group.children.length){const o=group.children.pop(); if(o.geometry&&!Object.values(gcache).includes(o.geometry)) o.geometry.dispose?.();}
+  const ms=main.filter(Boolean);
+  if(topS==="knot"){
+    // 위 고리 + 매듭
+    cord([[-2.6,-1],[-6.5,12],[-6,26],[0,33],[6,26],[6.5,12],[2.6,-1]]);
+    add(new THREE.SphereGeometry(5.2,24,16),cordMatSolid(),-1.2,-2.5); add(new THREE.SphereGeometry(4.8,24,16),cordMatSolid(),1.6,-5.5); add(new THREE.SphereGeometry(4.4,24,16),cordMatSolid(),-0.4,-8.6);
+    let y=-12; spacer(y,GOLD); y-=5.2;
+    const y0=y; y=stack(ms,0,y,false);
+    const endY=Math.min(y-8,y0-30);
+    cord([[0,-8],[0,endY]]);
+    if(endS==="cap") capAt(0,endY); else knotEnd(0,endY);
+    if(side){ // 옆 줄: 매듭에서 오른쪽으로 내려와 갈색 비즈 사이에 참
+      const sc=cdata.idx[side]; const sx=Math.max(20,(cdata.idx[ms[0]]?.size[0]||26)/2+sc.size[0]/2+2);
+      let sy=-34; beadB(sy,sx); sy-=4.8; const c=charmMesh(side); c.g.position.set(sx,sy-c.h/2,0); group.add(c.g); sy-=c.h+0.6; beadB(sy,sx); sy-=4.8;
+      const sEnd=Math.min(sy-26,endY);
+      cord([[2,-7],[sx*0.55,-16],[sx,-27],[sx,sEnd]]);
+      if(endS==="cap") capAt(sx,sEnd); else knotEnd(sx,sEnd);
+    }
+  }else{
+    // 금속 링 + 감긴 줄 + 금색 비즈 2개
+    add(new THREE.TorusGeometry(12,1.7,18,72),mat("#C9CCD3",{metalness:0.85,roughness:0.25}),0,17,ZC);
+    add(new THREE.CylinderGeometry(4.2,4.2,7,24),cordMatSolid(),0,2.5);
+    let y=-1; spacer(y,GOLD); y-=4.8; spacer(y,GOLD); y-=5.2;
+    y=stack(ms,0,y,true);
+    if(endS==="cap"){ spacer(y,GOLD,0,4.2,4.6); y-=4.6; const e=y-14; cord([[0,0],[0,e]]); capAt(0,e); }
+    else { cord([[0,0],[0,y]]); const a=y-22; cord([[0,y+2],[-3,y-6],[-7,a]]); cord([[0,y+2],[3,y-6],[7,a+3]]); knotEnd(-7,a+6); knotEnd(7,a+9); }
+  }
+  fitCam();
+}
+function fitCam(){ const box=new THREE.Box3().setFromObject(group); const c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3());
+  const fov=camera.fov*Math.PI/180, need=Math.max(s.y, s.x/camera.aspect)*1.12; const dist=need/(2*Math.tan(fov/2))+20;
+  controls.target.set(c.x,c.y,ZC); camera.position.set(c.x,c.y+2,ZC+dist); camera.near=1; camera.far=dist*4; camera.updateProjectionMatrix(); controls.update(); }
+function resize(){const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h||!renderer) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); if(group&&group.children.length) fitCam();}
+function initThree(){
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding; renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; stage.prepend(renderer.domElement);
+  scene=new THREE.Scene(); camera=new THREE.PerspectiveCamera(28,1,1,5000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9a8f86,0.85));
+  const key=new THREE.DirectionalLight(0xffffff,0.75); key.position.set(-60,80,160); key.castShadow=true; key.shadow.mapSize.set(1024,1024); Object.assign(key.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:600}); scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,0.35); rim.position.set(90,-40,80); scene.add(rim);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.ShadowMaterial({opacity:0.1})); ground.position.z=-0.3; ground.receiveShadow=true; scene.add(ground);
+  group=new THREE.Group(); scene.add(group);
+  controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.enablePan=false;
+  if(EMBED){controls.enableRotate=false;controls.enableZoom=false; stage.style.touchAction="auto"; $("hudR").hidden=true;}
+  new ResizeObserver(resize).observe(stage); resize();
+  (function loop(){controls.update(); renderer.render(scene,camera); requestAnimationFrame(loop);})();
+}
+/* 참 썸네일: 같은 렌더러로 한 장씩 찍어서 이미지로 */
+function makeThumbs(){ const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(160,160,false); R.outputEncoding=THREE.sRGBEncoding;
+  const S=new THREE.Scene(); S.add(new THREE.HemisphereLight(0xffffff,0x9a8f86,0.95)); const L=new THREE.DirectionalLight(0xffffff,0.6); L.position.set(-40,60,120); S.add(L);
+  const C=new THREE.PerspectiveCamera(28,1,1,1000);
+  for(const [id] of CHARMS){ const c=charmMesh(id); S.add(c.g); const s=Math.max(c.w,c.h)*1.08; const d=s/(2*Math.tan(14*Math.PI/180)); C.position.set(0,0,d+12); C.lookAt(0,0,5); R.render(S,C); THUMB[id]=R.domElement.toDataURL("image/png"); S.remove(c.g); }
+  R.dispose(); }
+
+initThree(); renderUI(false);
+Promise.all([fetch("charms.json?v=1").then(r=>r.json()),fetch("charms.b64.txt?v=1").then(r=>r.text())]).then(([idx,b64])=>{
+  const b=atob(b64.trim()),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); cdata={idx,bin:u.buffer};
+  $("loading").hidden=true; makeThumbs(); renderUI(true);
+}).catch(()=>{$("loading").textContent="3D 모델을 불러오지 못했어요 · 새로고침해 주세요";});
+</script>
+</body>
+</html>
