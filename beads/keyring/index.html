@@ -148,7 +148,9 @@ header p{margin:0;color:var(--muted)}
 .embed .noemb{display:none!important}
 .embed .stage{transform-origin:top right;position:relative}
 .embed .stage.pip{z-index:40}
-.embed .stage.pip::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 75px);height:150px;border:2px solid #B9A3EA;border-radius:14px;box-sizing:border-box;pointer-events:none}
+.embed #vFront,.embed #vAngle,.embed #vTop,.embed .stage .hud span:last-child{display:none}
+.embed .stage{touch-action:auto}
+.embed .stage.pip::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 65px);height:130px;border:2px solid #B9A3EA;border-radius:14px;box-sizing:border-box;pointer-events:none}
 .embed .stage.pip .hud{display:none}
 .step.flash{animation:stepFlash 1.6s ease-out}
 @keyframes stepFlash{0%,40%{box-shadow:0 0 0 4px #2F7BEA}100%{box-shadow:0 0 0 0 rgba(47,123,234,0)}}
@@ -255,7 +257,7 @@ if(EMBED){
   new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); window.addEventListener("resize",send);
   let scrollTop=0, raf=0;
   const follow=()=>{raf=0; const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); if(!col||!grid) return;
-    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, BAND=150;
+    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, BAND=130;
       const top0=col.offsetTop+st.offsetTop, h=st.offsetHeight, cut=Math.max(0,(h-BAND)/2), end=grid.offsetTop+grid.offsetHeight-BAND-20;
       const want=scrollTop+HEAD+6; const on=want>top0+h*0.55 && want<end;
       if(on){ st.classList.add("pip"); st.style.transform=`translateY(${want-top0-cut}px)`; st.style.clipPath=`inset(${cut}px 0 ${cut}px 0 round 14px)`; } else { st.classList.remove("pip"); st.style.transform=""; st.style.clipPath=""; }
@@ -337,7 +339,7 @@ function initThree(){
   ground.position.z=-0.2; ground.receiveShadow=true; scene.add(ground);
   group=new THREE.Group(); scene.add(group);
   controls=new THREE.OrbitControls(camera,renderer.domElement);
-  controls.enableDamping=true; controls.dampingFactor=0.1; controls.enablePan=false;
+  controls.enableDamping=true; controls.dampingFactor=0.1; controls.enablePan=false; if(EMBED){controls.enableRotate=false;controls.enableZoom=false;}
   new ResizeObserver(resize).observe(stage); resize();
   renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
   renderer.domElement.addEventListener("pointerup",pick);
@@ -458,7 +460,7 @@ function renderUI(rebuild){
     const bd=h=>`<span class="bd" role="img" aria-label="기타 비즈" title="기타 비즈" style="background:${h}"></span>`;
     $("strip").innerHTML=`<span class="ring" role="img" aria-label="O링" title="O링"></span>`+bd(COLORS[flF][1])+chip(front)+letters+chip(back)+`<span class="tail" style="border-color:${CORDS[cordI][1]}" role="img" aria-label="끈 매듭과 기타 비즈 2개" title="끈 매듭 · 기타 비즈 2개">${bd(COLORS[flB][1])}${bd(COLORS[flB][1])}</span>`; }
   if(rebuild) build(p);
-  if(rebuild && data && !fitted){fit("angle");fitted=true;}
+  if(rebuild && data && !fitted){fit(EMBED?"front":"angle");fitted=true;}
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
   const charmName=cname(charm), flTxt=`맨 앞 ${COLORS[flF][0]} · 맨 뒤 ${COLORS[flB][0]}`;
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
