@@ -454,7 +454,11 @@ const tx=SEG.map((g,i)=>$("txt"+i));
 $("asm").addEventListener("change",()=>renderUI(false));
 tx.forEach((t,i)=>{
   t.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); if(tx[i+1]) tx[i+1].focus(); else t.blur();}});
-  t.addEventListener("input",()=>{renderUI(true); fit(view);});
+  t.addEventListener("input",()=>{ /* 띄어쓰기 → 다음 칸(다음 색)으로 */
+    if(/\s/.test(t.value)){ const m=t.value.match(/^(\S*)\s+([\s\S]*)$/);
+      if(m&&tx[i+1]){ t.value=m[1]; const n=tx[i+1]; n.value=m[2]+n.value; n.focus(); n.setSelectionRange(m[2].length,m[2].length); if(/\s/.test(n.value)){ n.dispatchEvent(new Event("input")); return; } }
+      else t.value=t.value.replace(/\s+/g,""); }
+    renderUI(true); fit(view);});
 });
 const swHTML=(sel,prefix)=>COLORS.map(([n,h],i)=>`<button type="button" class="sw dot" id="${prefix}${i}" data-i="${i}" aria-pressed="${sel===i}" title="${n}" aria-label="${n}"><i style="background:${h}"></i></button>`).join("");
 $("nameBoxes").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; SEG[+b.parentElement.dataset.seg].c=+b.dataset.i; renderUI(true);});
