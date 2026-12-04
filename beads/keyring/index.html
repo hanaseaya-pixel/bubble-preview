@@ -199,8 +199,6 @@ header p{margin:0;color:var(--muted)}
 
       <section class="step">
         <h2><span class="n">03</span>끈 색</h2>
-        <p class="note" style="margin:-6px 0 10px">꽃 비즈 색은 이름 색을 따라가요 · <b>맨 앞 꽃</b>은 첫째 칸 색, <b>맨 뒤 꽃</b>은 마지막 이름 칸 색 · 크기 <span id="flSz"></span></p>
-        <p class="note" style="margin:8px 0 0">기타 비즈는 꽃 비즈와 같은 색으로 들어가요 · O링 쪽 1개는 맨 앞 꽃 색, 끈 끝 2개는 맨 뒤 꽃 색</p>
         <div class="flower-box">
           <div class="flower-head"><span class="flower-ico" id="cdIco" aria-hidden="true"></span><div><b>끈 색</b><span class="note" id="cdName"></span></div></div>
           <div class="swatches dots" id="cdSw" role="group" aria-label="끈 색"></div>
@@ -288,7 +286,7 @@ function renderCord(){ $("cdIco").innerHTML=cordSVG(CORDS[cordI][1]); $("cdName"
 let front=[], back=[];
 function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
 syncSet();
-function renderFlower(){ $("flSz").textContent=szText("redflower"); }
+function renderFlower(){}
 function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=5" width="320" height="320" alt="${n} 참 비즈"></button>`).join(""); }
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
