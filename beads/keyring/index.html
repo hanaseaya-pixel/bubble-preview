@@ -146,6 +146,9 @@ header p{margin:0;color:var(--muted)}
   .embed .sw.dot i{width:100%;max-width:20px;height:auto;aspect-ratio:1/1}
 }
 .embed .noemb{display:none!important}
+.embed .stage{transform-origin:top right;position:relative}
+.embed .stage.pip{z-index:40;box-shadow:0 10px 30px rgba(40,20,80,.35);outline:6px solid #fff}
+.embed .stage.pip .hud{display:none}
 .step.flash{animation:stepFlash 1.6s ease-out}
 @keyframes stepFlash{0%,40%{box-shadow:0 0 0 4px #2F7BEA}100%{box-shadow:0 0 0 0 rgba(47,123,234,0)}}
 #addCart{flex:1 1 100%;width:100%;background:#2F7BEA;border-color:#2F7BEA;color:#fff;font-size:17px;font-weight:800;padding:14px 16px}
@@ -251,7 +254,11 @@ if(EMBED){
   new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); window.addEventListener("resize",send);
   let scrollTop=0, raf=0;
   const follow=()=>{raf=0; const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); if(!col||!grid) return;
-    if(window.innerWidth<480){col.style.transform="";return;}
+    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, k=0.42;
+      const top0=col.offsetTop+st.offsetTop, h=st.offsetHeight, end=grid.offsetTop+grid.offsetHeight-h*k-20;
+      const want=scrollTop+HEAD+6; const on=want>top0+h*0.55 && want<end;
+      if(on){ st.classList.add("pip"); st.style.transform=`translateY(${want-top0}px) scale(${k})`; } else { st.classList.remove("pip"); st.style.transform=""; }
+      return;}
     const max=Math.max(0,grid.offsetHeight-col.offsetHeight); const y=Math.min(max,Math.max(0,scrollTop-grid.offsetTop+8));
     col.style.transform=y?`translateY(${y}px)`:""; };
   window.addEventListener("message",e=>{const d=e.data; if(!d||typeof d.bubbleScroll!=="number") return; scrollTop=d.bubbleScroll; if(!raf) raf=requestAnimationFrame(follow);});
