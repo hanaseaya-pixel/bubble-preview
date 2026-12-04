@@ -147,7 +147,7 @@ header p{margin:0;color:var(--muted)}
 }
 .embed .noemb{display:none!important}
 .embed .stage{transform-origin:top right;position:relative}
-.embed .stage.pip{z-index:40;box-shadow:0 10px 30px rgba(40,20,80,.35);outline:6px solid #fff}
+.embed .stage.pip{z-index:40}
 .embed .stage.pip .hud{display:none}
 .step.flash{animation:stepFlash 1.6s ease-out}
 @keyframes stepFlash{0%,40%{box-shadow:0 0 0 4px #2F7BEA}100%{box-shadow:0 0 0 0 rgba(47,123,234,0)}}
@@ -254,10 +254,10 @@ if(EMBED){
   new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); window.addEventListener("resize",send);
   let scrollTop=0, raf=0;
   const follow=()=>{raf=0; const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); if(!col||!grid) return;
-    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, k=0.42;
-      const top0=col.offsetTop+st.offsetTop, h=st.offsetHeight, end=grid.offsetTop+grid.offsetHeight-h*k-20;
+    if(window.innerWidth<480){col.style.transform=""; const st=$("stage"); const HEAD=66, BAND=150;
+      const top0=col.offsetTop+st.offsetTop, h=st.offsetHeight, cut=Math.max(0,(h-BAND)/2), end=grid.offsetTop+grid.offsetHeight-BAND-20;
       const want=scrollTop+HEAD+6; const on=want>top0+h*0.55 && want<end;
-      if(on){ st.classList.add("pip"); st.style.transform=`translateY(${want-top0}px) scale(${k})`; } else { st.classList.remove("pip"); st.style.transform=""; }
+      if(on){ st.classList.add("pip"); st.style.transform=`translateY(${want-top0-cut}px)`; st.style.clipPath=`inset(${cut}px 0 ${cut}px 0 round 14px)`; } else { st.classList.remove("pip"); st.style.transform=""; st.style.clipPath=""; }
       return;}
     const max=Math.max(0,grid.offsetHeight-col.offsetHeight); const y=Math.min(max,Math.max(0,scrollTop-grid.offsetTop+8));
     col.style.transform=y?`translateY(${y}px)`:""; };
