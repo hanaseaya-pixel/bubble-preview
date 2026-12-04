@@ -146,6 +146,8 @@ header p{margin:0;color:var(--muted)}
   .embed .sw.dot i{width:100%;max-width:20px;height:auto;aspect-ratio:1/1}
 }
 .embed .noemb{display:none!important}
+.step.flash{animation:stepFlash 1.6s ease-out}
+@keyframes stepFlash{0%,40%{box-shadow:0 0 0 4px #2F7BEA}100%{box-shadow:0 0 0 0 rgba(47,123,234,0)}}
 #addCart{flex:1 1 100%;width:100%;background:#2F7BEA;border-color:#2F7BEA;color:#fff;font-size:17px;font-weight:800;padding:14px 16px}
 #addCart:hover{background:#1F66CF;border-color:#1F66CF}
 #goBuy{display:none;margin-top:12px;padding:14px 12px;border-radius:14px;background:#FFE3EC;border:3px solid #D6336C;color:#B0174E;text-align:center;font-size:17px;font-weight:800;line-height:1.45;animation:goPulse 1.2s ease-in-out infinite}
@@ -495,7 +497,10 @@ function renderCart(){ const b=$("cartBox"); b.style.display=CART.length?"block"
 $("cartBox").addEventListener("click",e=>{const b=e.target.closest(".cartDel"); if(!b) return; CART.splice(+b.dataset.i,1); renderCart(); toastMsg("뺐어요");});
 $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 먼저 넣어 주세요");return;} if(CART.length>=8){toastMsg("한 번에 9개까지 담을 수 있어요");return;}
   const it=curItem(); CART.push(it); tx.forEach(t=>t.value=""); renderUI(true); try{fit(view);}catch(e){} renderCart(); tx[0].focus({preventScroll:true});
-  toastMsg(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 이름을 넣어 주세요`,5000); });
+  toastMsg(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 이름을 넣어 주세요`,5000);
+  const st=$("nameBoxes").closest(".step"); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
+  const y=st.getBoundingClientRect().top+scrollY;
+  if(EMBED&&parent!==window){ try{parent.postMessage({bubbleGoto:y},"*");}catch(e){} } else st.scrollIntoView({block:"start",behavior:"smooth"}); });
 if(EMBED){ $("codeLook").style.display="none"; const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 적용"; $("copy").hidden=true;
   $("copyNote").innerHTML="누르면 옵션이 적용되고 <b>주문 코드</b>가 복사돼요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b> → <b>배송 시 요청사항(비고란)</b>에 붙여넣기";
   const goBuy=(c)=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 코드를 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
