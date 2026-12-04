@@ -24,9 +24,7 @@ header{margin-bottom:16px}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0}
 header p{margin:4px 0 0;color:var(--muted)}
 .grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1fr);gap:24px;align-items:start}
-@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .stage-col{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
-@media (max-width:760px){.stage-col{position:static}}
 .stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:18px;aspect-ratio:3/4;overflow:hidden;touch-action:none}
 .stage canvas{display:block;width:100%;height:100%}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
@@ -81,6 +79,34 @@ dl.sum dd{margin:0}
 @media (min-width:480px){.embed .wrap{padding:8px}}
 .embed .grid{grid-template-columns:minmax(0,1fr)}
 .embed .stage-col{position:static}
+/* 폰: 왼쪽에 길쭉한 미리보기가 따라오고, 오른쪽에 선택사항 */
+@media (max-width:760px){
+  .wrap{padding-left:8px;padding-right:8px}
+  header{margin-bottom:10px}
+  .grid,.embed .grid{grid-template-columns:38% minmax(0,1fr);gap:8px}
+  .stage-col,.embed .stage-col{position:sticky;top:8px;gap:6px}
+  .stage{aspect-ratio:auto;height:calc(100svh - 64px);max-height:760px;border-radius:12px}
+  .embed .stage{height:auto;aspect-ratio:1/2.3}
+  .hud{left:6px;right:6px;bottom:4px;font-size:11px}
+  .bgpick{flex-wrap:wrap;gap:4px;font-size:11px}
+  .bgpick button{width:20px;height:20px}
+  .steps{gap:8px}
+  .step{padding:10px;border-radius:12px}
+  .step h2{font-size:14px;flex-wrap:wrap;gap:2px 8px;margin-bottom:8px}
+  .step h2 small{font-size:11px}
+  .note{font-size:11.5px;line-height:1.45}
+  h3.sub{font-size:13px;margin:10px 0 6px;flex-wrap:wrap}
+  .cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .seq{gap:3px;padding:5px;min-height:54px}
+  .seq .ar{font-size:10px}
+  .tok{width:42px;height:42px;padding:2px}
+  .tok.bd{width:22px;height:42px}
+  .tok.bd i{width:15px;height:10px}
+  .opts{gap:5px}
+  .opt{font-size:12.5px;padding:6px 9px;gap:5px}
+  .opt i{width:14px;height:14px}
+  dl.sum{font-size:12.5px;gap:2px 8px}
+}
 </style>
 </head>
 <body>
