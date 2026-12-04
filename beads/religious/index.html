@@ -65,6 +65,7 @@ header p{margin:4px 0 0;color:var(--muted)}
 .seq .ar{color:var(--muted);font-size:12px}
 .tok{touch-action:none;user-select:none;-webkit-user-select:none}
 .tok.dragging{opacity:.3}
+.tok img,.tok .x,.tok i{pointer-events:none;-webkit-user-drag:none}
 .tok.over{outline:3px solid #2F6FEB;outline-offset:2px}
 .tok.ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:.95}
 h3.sub{font-size:14px;margin:14px 0 8px;display:flex;align-items:baseline;gap:6px}
@@ -188,7 +189,7 @@ const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
 const charmsOf=()=>seq.filter(t=>!BEADN[t]);
 
 /* ---------- UI ---------- */
-function seqHTML(seq,empty){ return seq.length?seq.map((t,i)=>(i?`<span class="ar" aria-hidden="true">›</span>`:"")+(BEADN[t]?`<button type="button" class="tok bd" data-i="${i}" aria-label="${i+1}번째 ${BEADN[t]} (누르면 빠져요)"><i style="background:${t==="g"?GOLD:BROWN}"></i></button>`:`<button type="button" class="tok" data-i="${i}" aria-label="${i+1}번째 ${cname(t)} (누르면 빠져요)"><img src="${THUMB[t]||""}" alt=""><span class="x">✕</span></button>`)).join(""):`<span class="empty">${empty}</span>`; }
+function seqHTML(seq,empty){ return seq.length?seq.map((t,i)=>(i?`<span class="ar" aria-hidden="true">›</span>`:"")+(BEADN[t]?`<button type="button" class="tok bd" data-i="${i}" aria-label="${i+1}번째 ${BEADN[t]} (누르면 빠져요)"><i style="background:${t==="g"?GOLD:BROWN}"></i></button>`:`<button type="button" class="tok" data-i="${i}" aria-label="${i+1}번째 ${cname(t)} (누르면 빠져요)"><img src="${THUMB[t]||""}" alt="" draggable="false"><span class="x">✕</span></button>`)).join(""):`<span class="empty">${empty}</span>`; }
 function renderUI(rebuild){
   const main=charmsOf();
   $("seq").innerHTML=seqHTML(seq,"아래에서 참과 비즈를 골라 주세요");;
@@ -223,6 +224,7 @@ let dragAt=0;
 function dragSort(id,get){ const box=$(id); let d=null;
   const end=(ok)=>{ if(!d) return; const D=d; d=null; D.ghost?.remove(); box.querySelectorAll(".over,.dragging").forEach(t=>t.classList.remove("over","dragging"));
     if(D.on){ dragAt=Date.now(); if(ok&&D.to>=0&&D.to!==D.i){ const a=get(); const [x]=a.splice(D.i,1); a.splice(D.to,0,x); renderUI(true); } } };
+  box.addEventListener("dragstart",e=>e.preventDefault());
   box.addEventListener("pointerdown",e=>{const b=e.target.closest(".tok"); if(!b||e.button>0) return; d={b,i:+b.dataset.i,x:e.clientX,y:e.clientY,on:false,to:-1};});
   window.addEventListener("pointermove",e=>{ if(!d) return;
     if(!d.on){ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6) return; d.on=true; d.ghost=d.b.cloneNode(true); d.ghost.classList.add("ghost"); document.body.appendChild(d.ghost); d.b.classList.add("dragging"); }
