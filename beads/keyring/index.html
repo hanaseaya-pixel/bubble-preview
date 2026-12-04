@@ -146,6 +146,8 @@ header p{margin:0;color:var(--muted)}
   .embed .sw.dot i{width:100%;max-width:20px;height:auto;aspect-ratio:1/1}
 }
 .embed .noemb{display:none!important}
+#addCart{flex:1 1 100%;width:100%;background:#2F7BEA;border-color:#2F7BEA;color:#fff;font-size:17px;font-weight:800;padding:14px 16px}
+#addCart:hover{background:#1F66CF;border-color:#1F66CF}
 #goBuy{display:none;margin-top:12px;padding:14px 12px;border-radius:14px;background:#FFE3EC;border:3px solid #D6336C;color:#B0174E;text-align:center;font-size:17px;font-weight:800;line-height:1.45;animation:goPulse 1.2s ease-in-out infinite}
 #goBuy small{display:block;font-size:12.5px;font-weight:600;color:#7A3550;margin-top:4px}
 @keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
@@ -223,9 +225,9 @@ header p{margin:0;color:var(--muted)}
         <div class="setbox noemb" id="optGuide" style="margin-top:10px"></div>
         <div class="setbox" id="cartBox"></div>
         <div class="row">
+          <button class="btn" type="button" id="addCart">＋ 하나 더 담기</button>
           <button class="btn primary" type="button" id="toOrder" hidden>주문서에 바로 넣기</button>
           <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
-          <button class="btn" type="button" id="addCart">＋ 하나 더 담기</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
         <label class="note" for="copyText" id="copyNote" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
