@@ -128,6 +128,23 @@ header p{margin:0;color:var(--muted)}
   .embed .steps{gap:10px}
   .embed .step{padding:14px}
 }
+@media (max-width:480px){
+  .embed .wrap{padding-left:0;padding-right:0;padding-block:4px 10px}
+  .embed .steps{gap:10px}
+  .embed .step{padding:12px;border-radius:14px}
+  .embed .step h2{margin-bottom:8px}
+  .embed .namebox{padding:8px;gap:6px;margin-bottom:8px}
+  .embed .strip-box{padding:8px 10px}
+  .embed .strip{gap:2px;min-height:34px}
+  .embed .strip .c,.embed .strip .fl{width:30px;height:30px}
+  .embed .strip .fl svg{width:26px;height:26px}
+  .embed .strip .ring{width:22px;height:22px;border-width:3px}
+  .embed .strip .bd{width:11px;height:11px}
+  .embed .strip .l{font-size:15px;min-width:22px;height:28px;border-width:3px;border-radius:7px}
+  .embed .swatches.dots{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px}
+  .embed .sw.dot{padding:4px}
+  .embed .sw.dot i{width:20px;height:20px}
+}
 .embed .noemb{display:none!important}
 .embed #copyText{display:none}
 @media (prefers-reduced-motion:reduce){.gchip[aria-pressed="true"]{transform:none}}
