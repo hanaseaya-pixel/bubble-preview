@@ -61,11 +61,6 @@ header p{margin:4px 0 0;color:var(--muted)}
 .tok.bd{width:30px;height:58px;display:grid;place-items:center;padding:0}
 .tok.bd i{display:block;width:20px;height:12px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .seq .ar{color:var(--muted);font-size:12px}
-/* 세로로 꿰는 순서 (키링처럼 위→아래) */
-.seq{flex-direction:column;flex-wrap:nowrap;gap:2px;padding:8px 6px}
-.seq .ar{transform:rotate(90deg);line-height:1;font-size:11px}
-.tok.bd{width:58px;height:24px}
-.tok.bd i{width:36px;height:14px}
 .tok{touch-action:none;user-select:none;-webkit-user-select:none}
 .tok.dragging{opacity:.3}
 .tok img,.tok .x,.tok i{pointer-events:none;-webkit-user-drag:none}
@@ -105,8 +100,8 @@ dl.sum dd{margin:0}
   .seq{gap:3px;padding:5px;min-height:54px}
   .seq .ar{font-size:10px}
   .tok{width:42px;height:42px;padding:2px}
-  .tok.bd{width:42px;height:20px}
-  .tok.bd i{width:28px;height:11px}
+  .tok.bd{width:22px;height:42px}
+  .tok.bd i{width:15px;height:10px}
   .opts{gap:5px}
   .opt{font-size:12.5px;padding:6px 9px;gap:5px}
   .opt i{width:14px;height:14px}
@@ -132,8 +127,6 @@ dl.sum dd{margin:0}
     <div class="steps">
       <section class="step">
         <h2><span class="n">01</span>참 · 비즈 구성 <small>위에서부터 순서대로</small></h2>
-        <div class="seq" id="seq" aria-label="꿰는 순서"></div>
-        <p class="note" style="margin:-4px 0 4px">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
         <h3 class="sub"><span class="n2">01-1</span> 참 고르기 <small>최대 3개</small></h3>
         <div class="cgrid" id="cgrid" role="group" aria-label="참 선택"></div>
         <h3 class="sub"><span class="n2">01-2</span> 비즈 넣기 <small>참 사이사이에 넣어요</small></h3>
@@ -142,12 +135,13 @@ dl.sum dd{margin:0}
           <button type="button" class="opt" data-b="b"><i style="background:#5E301F"></i>＋ 갈색 링</button>
           <button type="button" class="opt" data-b="clr" style="margin-left:auto">모두 지우기</button>
         </div>
+        <h3 class="sub"><span class="n2">01-3</span> 꿰는 순서 <small>완성 모양</small></h3>
+        <div class="seq" id="seq" aria-label="꿰는 순서"></div>
+        <p class="note" style="margin:0">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
       </section>
 
       <section class="step" id="sideStep">
         <h2><span class="n">02</span>옆 줄 참 · 비즈 구성 <small>선택 · 위에서부터 순서대로</small></h2>
-        <div class="seq" id="sseq" aria-label="옆 줄 꿰는 순서"></div>
-        <p class="note" style="margin:-4px 0 4px">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
         <h3 class="sub"><span class="n2">02-1</span> 참 고르기 <small>최대 2개</small></h3>
         <div class="cgrid" id="sgrid" role="group" aria-label="옆 줄 참 선택"></div>
         <h3 class="sub"><span class="n2">02-2</span> 비즈 넣기 <small>참 사이사이에 넣어요</small></h3>
@@ -156,6 +150,9 @@ dl.sum dd{margin:0}
           <button type="button" class="opt" data-b="b"><i style="background:#5E301F"></i>＋ 갈색 링</button>
           <button type="button" class="opt" data-b="clr" style="margin-left:auto">모두 지우기</button>
         </div>
+        <h3 class="sub"><span class="n2">02-3</span> 꿰는 순서 <small>완성 모양</small></h3>
+        <div class="seq" id="sseq" aria-label="옆 줄 꿰는 순서"></div>
+        <p class="note" style="margin:0">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
       </section>
 
       <section class="step">
