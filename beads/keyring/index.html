@@ -174,10 +174,10 @@ header p{margin:0;color:var(--muted)}
 .naver .namebox.empty{opacity:.5}
 .naver .nlab .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}
 .naver .nlab .nw{font-weight:800;font-size:16px;letter-spacing:.08em}
-@media (max-width:480px){.naver .oneName .nin{font-size:18px}
-  .naver .swatches.dots{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
-  .naver .sw.dot{padding:3px}
-  .naver .sw.dot i{width:100%;max-width:22px;height:auto;aspect-ratio:1/1}}
+@media (max-width:480px){.naver .oneName .nin{font-size:18px}}
+.naver .swatches.dots{display:flex;flex-wrap:wrap;gap:4px}
+.naver .sw.dot{padding:3px;width:auto;flex:none}
+.naver .sw.dot i{width:15px;height:15px;max-width:none}
 .naver #vFront,.naver #vAngle,.naver #vTop,.naver .stage .hud span:last-child{display:none}
 .naver .stage{touch-action:auto}.naver .stage canvas{cursor:default}
 .nvguide{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#EAF7EE;border:2px solid #03C75A;color:#14532D;font-size:14px;line-height:1.55}
