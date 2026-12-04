@@ -159,7 +159,7 @@ function renderUI(rebuild){
   $("slots").innerHTML=[0,1,2].map(i=>{const id=main[i];return `<button type="button" class="slot${id?" on":""}" data-i="${i}" aria-label="${i+1}번 칸${id?" "+cname(id)+" (누르면 빠져요)":" 비어 있음"}"><b>${i+1}</b>${id?`<img src="${THUMB[id]||""}" alt=""><span class="x">✕</span>`:"비어 있음"}</button>`;}).join("");
   $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${main.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
   $("sgrid").innerHTML=`<button type="button" class="ccard none" data-id="" aria-pressed="${!side}">없음</button>`+CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${side===id}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
-  $("sideStep").hidden=top!=="knot";
+  $("sideStep").hidden=topS!=="knot";
   for(const b of $("topOpts").children) b.setAttribute("aria-pressed",b.dataset.v===topS);
   $("cordOpts").innerHTML=CORDS.map(([n,h,s],i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h};box-shadow:inset 0 0 0 3px ${h},inset 0 0 0 5px ${s}"></i>${n}</button>`).join("");
   for(const b of $("endOpts").children) b.setAttribute("aria-pressed",b.dataset.v===endS);
