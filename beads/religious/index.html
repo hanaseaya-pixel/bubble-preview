@@ -63,6 +63,10 @@ header p{margin:4px 0 0;color:var(--muted)}
 .tok.bd{width:30px;height:58px;display:grid;place-items:center;padding:0}
 .tok.bd i{display:block;width:20px;height:12px;border-radius:4px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .seq .ar{color:var(--muted);font-size:12px}
+.tok{touch-action:none;user-select:none;-webkit-user-select:none}
+.tok.dragging{opacity:.3}
+.tok.over{outline:3px solid #2F6FEB;outline-offset:2px}
+.tok.ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:.95}
 h3.sub{font-size:14px;margin:14px 0 8px;display:flex;align-items:baseline;gap:6px}
 h3.sub .n2{font-family:var(--display);font-weight:400;color:var(--accent)}
 h3.sub small{font-size:12px;font-weight:500;color:var(--muted)}
@@ -97,7 +101,7 @@ dl.sum dd{margin:0}
       <section class="step">
         <h2><span class="n">01</span>참 · 비즈 구성 <small>위에서부터 순서대로</small></h2>
         <div class="seq" id="seq" aria-label="꿰는 순서"></div>
-        <p class="note" style="margin:-4px 0 4px">누른 순서대로 위에서부터 꿰어져요 · 위 칸에서 누르면 빠져요</p>
+        <p class="note" style="margin:-4px 0 4px">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
         <h3 class="sub"><span class="n2">01-1</span> 참 고르기 <small>최대 3개</small></h3>
         <div class="cgrid" id="cgrid" role="group" aria-label="참 선택"></div>
         <h3 class="sub"><span class="n2">01-2</span> 비즈 넣기 <small>참 사이사이에 넣어요</small></h3>
@@ -111,7 +115,7 @@ dl.sum dd{margin:0}
       <section class="step" id="sideStep">
         <h2><span class="n">02</span>옆 줄 참 · 비즈 구성 <small>선택 · 위에서부터 순서대로</small></h2>
         <div class="seq" id="sseq" aria-label="옆 줄 꿰는 순서"></div>
-        <p class="note" style="margin:-4px 0 4px">누른 순서대로 위에서부터 꿰어져요 · 위 칸에서 누르면 빠져요</p>
+        <p class="note" style="margin:-4px 0 4px">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
         <h3 class="sub"><span class="n2">02-1</span> 참 고르기 <small>최대 2개</small></h3>
         <div class="cgrid" id="sgrid" role="group" aria-label="옆 줄 참 선택"></div>
         <h3 class="sub"><span class="n2">02-2</span> 비즈 넣기 <small>참 사이사이에 넣어요</small></h3>
@@ -215,7 +219,20 @@ $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!
 $("beadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; const v=b.dataset.b;
   if(v==="clr"){seq=[]; renderUI(true); return;}
   if(seq.length>=MAXT){toast("더 넣을 수 없어요");return;} seq.push(v); toast(`${BEADN[v]}을 넣었어요`); renderUI(true);});
-$("seq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b) return; seq.splice(+b.dataset.i,1); renderUI(true);});
+let dragAt=0;
+function dragSort(id,get){ const box=$(id); let d=null;
+  const end=(ok)=>{ if(!d) return; const D=d; d=null; D.ghost?.remove(); box.querySelectorAll(".over,.dragging").forEach(t=>t.classList.remove("over","dragging"));
+    if(D.on){ dragAt=Date.now(); if(ok&&D.to>=0&&D.to!==D.i){ const a=get(); const [x]=a.splice(D.i,1); a.splice(D.to,0,x); renderUI(true); } } };
+  box.addEventListener("pointerdown",e=>{const b=e.target.closest(".tok"); if(!b||e.button>0) return; d={b,i:+b.dataset.i,x:e.clientX,y:e.clientY,on:false,to:-1};});
+  window.addEventListener("pointermove",e=>{ if(!d) return;
+    if(!d.on){ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6) return; d.on=true; d.ghost=d.b.cloneNode(true); d.ghost.classList.add("ghost"); document.body.appendChild(d.ghost); d.b.classList.add("dragging"); }
+    e.preventDefault(); d.ghost.style.left=e.clientX+"px"; d.ghost.style.top=e.clientY+"px";
+    const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tok"); box.querySelectorAll(".over").forEach(o=>o.classList.remove("over"));
+    if(t&&box.contains(t)&&!t.classList.contains("ghost")){ d.to=+t.dataset.i; if(t!==d.b) t.classList.add("over"); } },{passive:false});
+  window.addEventListener("pointerup",()=>end(true)); window.addEventListener("pointercancel",()=>end(false));
+}
+dragSort("seq",()=>seq); dragSort("sseq",()=>side);
+$("seq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b||Date.now()-dragAt<400) return; seq.splice(+b.dataset.i,1); renderUI(true);});
 $("sgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!b) return; const id=b.dataset.id;
   const at=side.indexOf(id); if(at>=0){side.splice(at,1); renderUI(true); return;}
   if(side.filter(t=>!BEADN[t]).length>=2){toast("옆 줄 참은 2개까지예요 · 위 칸에서 눌러 빼 주세요");return;}
@@ -223,7 +240,7 @@ $("sgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard"); if(!
 $("sbeadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; const v=b.dataset.b;
   if(v==="clr"){side=[]; renderUI(true); return;}
   if(side.length>=8){toast("더 넣을 수 없어요");return;} side.push(v); toast(`옆 줄에 ${BEADN[v]}을 넣었어요`); renderUI(true);});
-$("sseq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b) return; side.splice(+b.dataset.i,1); renderUI(true);});
+$("sseq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b||Date.now()-dragAt<400) return; side.splice(+b.dataset.i,1); renderUI(true);});
 $("topOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; topS=b.dataset.v; renderUI(true);});
 $("cordOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; cordI=+b.dataset.i; renderUI(true);});
 $("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
