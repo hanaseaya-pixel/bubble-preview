@@ -314,8 +314,8 @@ const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
 const ci = name => COLORS.findIndex(c=>c[0]===name);
 let cur=-1;   // 글자 개별 선택 없음 (칸마다 한 색)
-/* 참 색 바꾸기 (원본 파일 색 → 실제 출력 색) · 아이스 블루 #92B2E3, 써니 블루 #A9C3DF */
-const CHARM_RECOLOR={whale:{"#0ABBEF":"#92B2E3"},dolphin:{"#0ABBEF":"#92B2E3"},mermaid_mint:{"#43B7E9":"#92B2E3","#A7E8F8":"#A9C3DF"},cloud:{"#29CEFF":"#92B2E3"}};
+/* 참 색 바꾸기 (원본 파일 색 → 실제 출력 색) · 아이스 블루 #92B2E3, 써니 블루 #A9C3DF, 라이트 브라운 #B98A66 */
+const CHARM_RECOLOR={whale:{"#0ABBEF":"#92B2E3"},dolphin:{"#0ABBEF":"#92B2E3"},mermaid_mint:{"#43B7E9":"#92B2E3","#A7E8F8":"#A9C3DF"},cloud:{"#29CEFF":"#92B2E3"},bear:{"#9F783C":"#B98A66"},dog:{"#9F783C":"#B98A66"}};
 const CHARMS=[["panda","판다"],["bear","곰"],["dog","강아지"],["bunny","토끼"],["cloud","구름"],["star","별"],["smiley","스마일"],["ribbon","리본"],["mermaid_mint","인어 (블루)"],["mermaid_pink","인어 (핑크)"],["whale","고래"],["dolphin","돌고래"],["seal","물범"],["starfish","불가사리"]];
 const isFl=id=>id.startsWith("fl:"); const flColor=id=>+id.slice(3);
 const CSIZE={"panda":["2.3","1.8","0.8"],"bear":["2.4","1.9","0.8"],"dog":["2.6","1.8","0.8"],"bunny":["1.7","2.1","0.8"],"cloud":["2.6","1.7","0.8"],"star":["2.3","2.1","0.8"],"smiley":["2.0","2.0","0.8"],"ribbon":["2.4","1.9","0.8"],"mermaid_mint":["2.0","2.4","0.8"],"mermaid_pink":["2.0","2.4","0.8"],"whale":["3.0","2.0","0.8"],"dolphin":["2.8","2.2","0.8"],"seal":["2.0","2.2","0.8"],"starfish":["2.2","2.2","0.8"],"redflower":["1.8","1.8","0.8"]};
@@ -333,7 +333,7 @@ let front=[], back=[];
 function syncSet(){ front=["fl:"+flF,charm]; back=["fl:"+flB]; }
 syncSet();
 function renderFlower(){}
-function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=7" width="320" height="320" alt="${n} 참 비즈"></button>`).join(""); }
+function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${charm===id}"><img src="img/${id}.png?v=8" width="320" height="320" alt="${n} 참 비즈"></button>`).join(""); }
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
@@ -491,7 +491,7 @@ function renderUI(rebuild){
   $("cnt").textContent=`${p.n} / ${MAX}자`;
   $("bad").textContent=p.bad.length?`만들 수 없는 글자는 빠져요: ${p.bad.join(" ")}`:(!p.n?"알파벳을 1글자 이상 입력해 주세요":(N.over?`세 칸 합쳐 최대 ${MAX}글자까지예요`:""));
   SEG.forEach((g,i)=>{ $("sw"+i).innerHTML=swHTML(g.c,"s"+i+"_"); $("cname"+i).textContent=COLORS[g.c][0]; });
-  { let k=0; const chip=(arr)=>arr.map(id=>isFl(id)?`<span class="c fl" role="img" title="${cname(id)}" aria-label="${cname(id)}">${flowerSVG(COLORS[flColor(id)][1],32)}</span>`:`<span class="c" role="img" title="${cname(id)}" aria-label="${cname(id)}"><img src="img/${id}.png?v=7" alt=""></span>`).join("");
+  { let k=0; const chip=(arr)=>arr.map(id=>isFl(id)?`<span class="c fl" role="img" title="${cname(id)}" aria-label="${cname(id)}">${flowerSVG(COLORS[flColor(id)][1],32)}</span>`:`<span class="c" role="img" title="${cname(id)}" aria-label="${cname(id)}"><img src="img/${id}.png?v=8" alt=""></span>`).join("");
     const letters=p.lines.flat().map(ch=>ch===null?'<span style="width:8px"></span>':`<span class="l" style="border-color:${COLORS[colors[k++]][1]}">${ch}</span>`).join("");
     const bd=h=>`<span class="bd" role="img" aria-label="기타 비즈" title="기타 비즈" style="background:${h}"></span>`;
     $("strip").innerHTML=`<span class="ring" role="img" aria-label="O링" title="O링"></span>`+bd(COLORS[flF][1])+chip(front)+letters+chip(back)+`<span class="tail" style="border-color:${CORDS[cordI][1]}" role="img" aria-label="끈 매듭과 기타 비즈 2개" title="끈 매듭 · 기타 비즈 2개">${bd(COLORS[flB][1])}${bd(COLORS[flB][1])}</span>`; }
