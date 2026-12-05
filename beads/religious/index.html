@@ -73,6 +73,12 @@ dl.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-si
 dl.sum dt{color:var(--muted)}
 dl.sum dd{margin:0}
 .toast{font-size:13px;color:var(--accent);min-height:20px;margin-top:6px}
+.ordbtn{font:inherit;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:#9A6B3F;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#goBuy{display:none;margin-top:12px;padding:14px 12px;border-radius:14px;background:#FFE3EC;border:3px solid #D6336C;color:#B0174E;text-align:center;font-size:17px;font-weight:800;line-height:1.45;animation:goPulse 1.2s ease-in-out infinite}
+#goBuy small{display:block;font-size:12.5px;font-weight:600;color:#7A3550;margin-top:4px}
+@keyframes goPulse{50%{transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){#goBuy{animation:none}}
+.copybox{display:none;width:100%;margin-top:8px;min-height:90px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:10px;padding:8px}
 /* 쇼핑몰 상세설명 안(iframe) */
 .embed header{display:none}
 .embed .wrap{padding:8px 0 12px}
@@ -169,15 +175,28 @@ dl.sum dd{margin:0}
       </section>
 
       <section class="step">
-        <h2><span class="n">05</span>주문 내용</h2>
-        <p class="note" style="margin:-4px 0 8px">기본 구성 6,000원 · 왼쪽 줄 참 2개 + 비즈 3개 / 오른쪽 줄 참 1개 + 비즈 2개<br>오른쪽 줄 없이 한 줄만: 5,000원<br>추가: 참 1개당 1,500원 · 비즈 1개당 200원 · 금색 마감 500원</p>
+        <h2><span class="n">05</span>받는 방법</h2>
+        <div class="opts" id="asmOpts">
+          <button type="button" class="opt" data-v="0">키트로 받기 (기본)</button>
+          <button type="button" class="opt" data-v="1">완성품 제작 요청 <small style="font-weight:700;color:var(--accent)">+1,000원</small></button>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">06</span>주문 내용</h2>
+        <p class="note" style="margin:-4px 0 8px">기본 구성 6,000원 · 왼쪽 줄 참 2개 + 비즈 3개 / 오른쪽 줄 참 1개 + 비즈 2개<br>오른쪽 줄 없이 한 줄만: 5,000원<br>추가: 참 1개당 1,500원 · 비즈 1개당 200원 · 금색 마감 500원 · 완성품 제작 1,000원</p>
         <dl class="sum">
           <dt>참</dt><dd id="sMain">—</dd>
           <dt>옆 줄 참</dt><dd id="sSide">—</dd>
           <dt>줄</dt><dd id="sCord">—</dd>
           <dt>끝</dt><dd id="sEnd">—</dd>
+          <dt>받기</dt><dd id="sAsm">—</dd>
           <dt>가격</dt><dd id="sPrice" style="font-weight:700">—</dd>
         </dl>
+        <button type="button" class="ordbtn" id="orderBtn">주문 내용 복사</button>
+        <p class="note" id="copyNote" style="margin:8px 0 0">복사한 내용을 주문서의 <b>배송 시 요청사항(비고란)</b>에 붙여넣어 주세요</p>
+        <div id="goBuy" role="status"></div>
+        <textarea class="copybox" id="copyText" readonly aria-label="주문 내용"></textarea>
         <div class="toast" id="toast" role="status"></div>
       </section>
     </div>
@@ -204,7 +223,7 @@ const RECOLOR={"#7C4B00":"#70392A","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B
 const GOLD="#D9A11E", BROWN="#5E301F";
 const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
-let seq=["g","jesus","g","cross","g"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="bead", bgI=0;
+let seq=["g","jesus","g","cross","g"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="bead", asm=0, bgI=0;
 const BASE=6000, BASE1=5000; // 기본: 왼쪽 참2·비즈3 + 오른쪽 참1·비즈2 = 6,000원 / 오른쪽 없으면 5,000원
 function priceOf(){ const won=n=>n.toLocaleString("ko-KR")+"원", extra=[]; let t=side.length?BASE:BASE1;
   const mc=seq.filter(x=>!BEADN[x]).length, mb=seq.length-mc, sc=side.filter(x=>!BEADN[x]).length, sb=side.length-sc;
@@ -212,7 +231,14 @@ function priceOf(){ const won=n=>n.toLocaleString("ko-KR")+"원", extra=[]; let 
   if(xc){t+=xc*1500; extra.push(`참 추가 ${xc}개 ${won(xc*1500)}`);}
   if(xb){t+=xb*200; extra.push(`비즈 추가 ${xb}개 ${won(xb*200)}`);}
   if(endS==="cap"){t+=500; extra.push("금색 마감 500원");}
-  return {total:t,extra}; }
+  if(asm){t+=1000; extra.push("완성품 제작 1,000원");}
+  return {total:t,extra,xc,xb}; }
+/* 주문 코드: R1.<왼쪽>~<오른쪽>~<줄><끝><완성품>  (참=CHARMS 번호 0~9, g=금색 링, b=갈색 링) */
+function tokCode(a){ return a.map(t=>BEADN[t]?t:String(CHARMS.findIndex(c=>c[0]===t))).join(""); }
+function orderCode(){ return "R1."+tokCode(seq)+"~"+tokCode(side)+"~"+cordI+(endS==="cap"?"c":"b")+asm; }
+function orderText(){ const nm=a=>a.map(t=>cname(t).replace(/ /g,"")).join("-");
+  return "[주문 정보예요 · 지우지 말아 주세요] "+orderCode()+"\n왼쪽: "+nm(seq)+(side.length?"\n오른쪽: "+nm(side):"\n오른쪽 줄 없음")
+    +"\n줄 "+CORDS[cordI][0]+" · "+(endS==="cap"?"금색 마감":"갈색 비즈 매듭")+" · "+(asm?"완성품":"키트")+" · "+priceOf().total.toLocaleString("ko-KR")+"원"; }
 const BEADN={g:"금색 링",b:"갈색 링"}, MAXT=12;
 const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
 const charmsOf=()=>seq.filter(t=>!BEADN[t]);
@@ -234,6 +260,8 @@ function renderUI(rebuild){
   $("sSide").textContent=side.length?side.map(t=>cname(t)).join(" → "):"없음";
   $("sCord").textContent=CORDS[cordI][0];
   { const p=priceOf(); $("sPrice").innerHTML=p.total.toLocaleString("ko-KR")+"원"+(p.extra.length?`<br><small style="font-weight:500;color:var(--muted)">기본 ${(side.length?BASE:BASE1).toLocaleString("ko-KR")}원 + ${p.extra.join(" + ")}</small>`:""); }
+  $("sAsm").textContent=asm?"완성품 제작 (+1,000원)":"키트";
+  for(const b of $("asmOpts").children) b.setAttribute("aria-pressed",+b.dataset.v===asm);
   $("sEnd").textContent=endS==="cap"?"금색 마감 (+500원)":"갈색 비즈 매듭";
   $("hud").textContent=`참 ${ms.length+sv.length}개`;
   $("stage").style.background=BGS[bgI];
@@ -271,6 +299,32 @@ $("sbeadOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if
   if(side.length>=8){toast("더 넣을 수 없어요");return;} side.push(v); toast(`옆 줄에 ${BEADN[v]}을 넣었어요`); renderUI(true);});
 $("sseq").addEventListener("click",e=>{const b=e.target.closest(".tok"); if(!b||Date.now()-dragAt<400) return; side.splice(+b.dataset.i,1); renderUI(true);});
 $("cordOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; cordI=+b.dataset.i; renderUI(true);});
+$("asmOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; asm=+b.dataset.v; renderUI(false);});
+{ let copied=false, timer=0; const btn=$("orderBtn");
+  const say=(t,ms)=>{ $("toast").textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>$("toast").textContent="",ms||4000); };
+  const showText=t=>{const c=$("copyText"); c.style.display="block"; c.value=t; c.focus(); c.select();};
+  const goBuy=c=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 내용을 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
+  if(EMBED){ btn.textContent="주문 내용 복사 + 옵션 적용"; $("copyNote").innerHTML="누르면 옵션이 적용되고 <b>주문 내용</b>이 복사돼요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b> → <b>배송 시 요청사항(비고란)</b>에 붙여넣기"; }
+  btn.addEventListener("click",()=>{ if(!charmsOf().length){say("참을 하나 이상 골라 주세요");return;}
+    const text=orderText(), p=priceOf();
+    const send=c=>{ copied=c; if(!c) showText(text);
+      if(EMBED&&parent!==window){ try{parent.postMessage({bubbleOrder:{text,side:side.length>0,xc:p.xc,xb:p.xb,cap:endS==="cap",asm:!!asm,copied:c}},"*");}catch(e){}
+        clearTimeout(timer); timer=setTimeout(()=>say(c?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"아래 주문 내용을 복사해서 배송 시 요청사항에 붙여넣어 주세요",8000),1500); }
+      else { say(c?"주문 내용을 복사했어요":"아래 내용을 복사해 주세요",5000); goBuy(c); } };
+    try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
+  window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(timer);
+    if(d.picked||d.bubbleOrderDone) goBuy(copied);
+    if(d.bubbleOrderDone) say("옵션과 배송 시 요청사항에 넣었어요",4000);
+    else if(d.picked) say(copied?"옵션을 적용하고 주문 내용도 복사했어요 · 구매하기 → 배송 시 요청사항(비고란)에 붙여넣어 주세요":"옵션을 적용했어요 · 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);
+    else say(copied?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"옵션은 직접 고르고, 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);});
+}
+/* 쇼핑몰(iframe) 안 폰 화면: 부모가 보내 주는 스크롤 위치로 미리보기를 따라오게 */
+if(EMBED){ const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); let vh=0;
+  window.addEventListener("message",e=>{const d=e.data; if(!d||typeof d.bubbleScroll!=="number") return;
+    if(innerWidth>760){col.style.transform=""; stage.style.height=""; return;}
+    if(d.bubbleVH&&Math.abs(d.bubbleVH-vh)>40){ vh=d.bubbleVH; stage.style.height=Math.max(360,Math.min(760,vh-70))+"px"; }
+    const top=grid.getBoundingClientRect().top+scrollY, max=Math.max(0,grid.offsetHeight-col.offsetHeight);
+    col.style.transform="translateY("+Math.round(Math.min(max,Math.max(0,d.bubbleScroll+8-top)))+"px)"; }); }
 $("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
 $("bgPick").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; bgI=+b.dataset.i; renderUI(false);});
 
