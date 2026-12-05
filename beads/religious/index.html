@@ -226,7 +226,7 @@ const RECOLOR={"#7C4B00":"#70392A","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B
 const GOLD="#D9A11E", BROWN="#5E301F";
 const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
-let seq=["g","jesus","g","cross","g"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="bead", asm=0, bgI=0;
+let seq=["g","jesus","g","cross","g"], side=[], topS="knot", cordI=0, endS="bead", asm=0, bgI=0;
 // 참 개수로 기본가: 참 3개 5,000원 · 1개 더할 때마다 +1,500원 · 2개 이하 4,000원
 function charmBase(n){ return n>=3?5000+(n-3)*1500:4000; }
 function priceOf(){ const won=n=>n.toLocaleString("ko-KR")+"원", extra=[];
