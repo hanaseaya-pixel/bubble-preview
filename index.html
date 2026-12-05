@@ -127,7 +127,7 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 
   <div class="setbox" id="codeLook">
     <strong>주문 코드 조회</strong> <span class="note">(사장님용) · 주문 메모를 통째로 붙여넣어도 돼요</span>
-    <div class="row"><input id="codeIn" class="nin" type="text" placeholder="B1.… 코드 붙여넣기" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn primary" type="button" id="codeGo">불러오기</button></div>
+    <div class="row"><input id="codeIn" class="nin" type="text" placeholder="B2.… 코드 붙여넣기" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn primary" type="button" id="codeGo">불러오기</button></div>
     <div class="row" id="codeList"></div>
   </div>
 
@@ -228,13 +228,13 @@ const SIZES = [
   {cm:10, price:11000},
   {cm:14, price:18000},
 ];
-const COLORS = [
-  ["메이플 레드","#B3262B"],["코랄 핑크","#F08A80"],["피치","#FDD4DA"],["번트 오렌지","#D2652D"],["핫 옐로우","#E7E54B"],
-  ["연노랑","#F6E7A1"],["sk스킨톤","#F1C8A8"],["밝은 나무색","#DDBB8A"],["연갈색","#C7A27C"],
-  ["밤색","#6E3B2A"],["다크 브라운","#4A2E1E"],["연녹색","#A8D58A"],["밀크 그린","#C9E3C1"],
-  ["민트 그린","#9ED9C3"],["소나무 녹색","#2F5D3A"],["아이스 블루","#A9D6E8"],["써니 블루","#3BA3E0"],
-  ["사파이어 블루","#1F4FA3"],["연보라색","#D6C6EC"],["라일락 퍼플","#B9A2D4"],["노블 퍼플","#5B3A8C"],
-  ["미드나잇 블랙","#1E1E22"],["흰색","#F4F4F0"],
+const COLORS = [ // 무광 필라멘트 (색상표 filament_chart 기준, 무광 블랙 제외) · 순서 바꾸지 말 것(주문 코드)
+  ["화이트","#F2F2EE"],["피치","#FDD4DA"],["SK 스킨","#F0D2BC"],["스킨","#E9C3A3"],["핫 옐로우","#E7E54B"],
+  ["라이트 옐로우","#F3E9A6"],["아몬드 옐로우","#EBCB84"],["번트 오렌지","#C8622E"],["오렌지","#F07A2A"],["코랄 핑크","#E59AA0"],
+  ["레드","#D9372B"],["메이플 레드","#B0262D"],["마룬","#6E2333"],["라이트 우드","#DCC3A0"],["라이트 브라운","#B98A66"],
+  ["다크 브라운","#4A3328"],["민트 그린","#C9E3A0"],["밀크 그린","#B5D2A6"],["슬렌더 그린","#A6D2C0"],["파인 그린","#1F6E5B"],
+  ["머티드 올리브","#8C8F5E"],["써니 블루","#A9C3DF"],["아이스 블루","#7E9FD0"],["로열 블루","#2D3E7A"],["슬렌더 퍼플","#BCAEDB"],
+  ["라탄 퍼플","#B7A6DE"],["라일락 퍼플","#8F7FC4"],["노블 퍼플","#5C4CA0"],["나이트스톤 블랙","#2C2C2F"],
 ];
 const MAX = 30;
 const REF_H = 29.5;           // 원본 모델 글자 세로(mm)
@@ -249,7 +249,7 @@ const ci = name => COLORS.findIndex(c=>c[0]===name);
 
 let sizeIdx = 1, cur = 0, colors = [];
 // 첫 화면 예시: YEON / ATELIER (파스텔 5색 반복)
-const sample = ["코랄 핑크","연노랑","민트 그린","아이스 블루","라일락 퍼플","코랄 핑크","연노랑","민트 그린","아이스 블루","라일락 퍼플","코랄 핑크"].map(ci);
+const sample = ["코랄 핑크","라이트 옐로우","민트 그린","써니 블루","슬렌더 퍼플","코랄 핑크","라이트 옐로우","민트 그린","써니 블루","슬렌더 퍼플","코랄 핑크"].map(ci);
 colors = sample.slice();
 let lastColor = 0;
 
@@ -449,20 +449,22 @@ function renderUI(rebuild){
   if(!EMBED||$("copyText").style.display!=="block"){ const its=allItems(); $("copyText").value=its.length?packLong(its):""; }
 }
 let fitted=false;
-/* ===== 주문 코드: B1.<문구>~<사이즈><글자색…> (여러 개는 _ 로 이어요) =====
+/* ===== 주문 코드: B2.<문구>~<사이즈><글자색…> (여러 개는 _ 로 이어요) =====
+   B2(2026-12-05): 새 무광 색상표 29색 · 글자색은 0-9a-zA-Z 한 자리 (B1 코드는 예전 색 목록이라 풀지 않아요)
    문구: A-Z 그대로, 0=띄어쓰기 1=줄바꿈 2=♥ 3=★ 4=! 5=-
    사이즈: SIZES 순서(0,1,2) · 글자색: COLORS 순서를 36진수 한 자리씩
    ※ SIZES·COLORS 순서를 바꾸면 예전 코드가 다르게 풀려요. 새 항목은 끝에만 추가해요. */
 let ORD=null, ordTimer=0;
 const CART=[], CIRC="①②③④⑤⑥⑦⑧⑨";
+const C62="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const SYM2C={heart:"2",star:"3",excl:"4",dash:"5"}, C2SYM={"2":"♥","3":"★","4":"!","5":"-"};
 function encItem(p){ let t=""; p.lines.forEach((l,li)=>{ if(li) t+="1"; l.forEach(k=>{ t+=k===null?"0":(SYM2C[k]||k); }); });
-  return t+"~"+sizeIdx+colors.slice(0,p.n).map(c=>c.toString(36)).join(""); }
-function fullCode(items){ return "B1."+items.map(x=>x.code).join("_"); }
-function decCode(str){ const m=String(str||"").match(/B1\.([A-Za-z0-9~_]+)/); if(!m) return [];
+  return t+"~"+sizeIdx+colors.slice(0,p.n).map(c=>C62[c]).join(""); }
+function fullCode(items){ return "B2."+items.map(x=>x.code).join("_"); }
+function decCode(str){ const m=String(str||"").match(/B2\.([A-Za-z0-9~_]+)/); if(!m) return [];
   return m[1].split("_").map(it=>{ const a=it.split("~"); if(a.length!==2||!a[1].length) return null;
     const raw=a[0].toUpperCase().replace(/[^A-Z0-5]/g,""), txt=raw.replace(/[0-5]/g,d=>d==="0"?" ":d==="1"?"\n":C2SYM[d]);
-    const si=+a[1][0], cs=[...a[1].slice(1)].map(c=>parseInt(c,36)), n=parse(txt).n;
+    const si=+a[1][0], cs=[...a[1].slice(1)].map(c=>C62.indexOf(c)), n=parse(txt).n;
     if(!(si>=0&&si<SIZES.length)||!n||cs.length<n||cs.some(c=>!(c>=0&&c<COLORS.length))) return null;
     return {txt,si,cs}; }).filter(Boolean); }
 function applyItem(o){ txt.value=o.txt; sizeIdx=o.si; colors=o.cs.slice(); cur=0; renderSizes(); setFuzzScale(); onText(); }
@@ -513,7 +515,7 @@ $("copy").addEventListener("click",()=>{
 $("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
 
 renderSizes(); setFuzzScale(); renderUI(false);
-{ const q=new URLSearchParams(location.search).get("code")||decodeURIComponent(location.hash.slice(1)); if(q&&/B1\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
+{ const q=new URLSearchParams(location.search).get("code")||decodeURIComponent(location.hash.slice(1)); if(q&&/B2\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
 try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
 Promise.all([fetch("glyphs.json").then(r=>r.json()),fetch("glyphs.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
   .then(([idx,bin])=>{glyphData={idx,bin}; $("loading").hidden=true; renderUI(true); fit("angle");})
