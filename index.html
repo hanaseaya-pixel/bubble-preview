@@ -68,14 +68,32 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 .sw{font:inherit;font-size:12.5px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 8px;cursor:pointer;text-align:left;line-height:1.25}
 .sw i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.swatches.dots{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.sw.dot{justify-content:center;padding:5px;aspect-ratio:1/1;border-radius:50%}
+.sw.dot i{width:24px;height:24px}
+.sw.dot[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.embed .swatches.dots{grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px}
+.embed .sw.dot{padding:3px}.embed .sw.dot i{width:20px;height:20px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
 .sum dt{color:var(--muted)}
 .sum dd{margin:0;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;gap:8px;flex-wrap:wrap}
 .total b{font-family:var(--display);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
-.copybox{width:100%;margin-top:10px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:120px}
+.copybox{text-transform:none;letter-spacing:0;width:100%;margin-top:10px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:120px}
 .toast{font-size:13px;color:var(--accent);font-weight:700}
+.setbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
+.nin{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel);color:var(--ink)}
+#cartBox{display:none;margin-top:10px}
+.cartRow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cartRow .btn{padding:2px 10px;font-size:12px;margin-left:auto}
+.step.flash{animation:stepFlash 1.6s ease-out}
+@keyframes stepFlash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+#goBuy{display:none;margin-top:12px;padding:14px 12px;border-radius:14px;background:#FFE3EC;border:3px solid #D6336C;color:#B0174E;text-align:center;font-size:17px;font-weight:800;line-height:1.45;animation:goPulse 1.2s ease-in-out infinite}
+#goBuy small{display:block;font-size:12.5px;font-weight:600;color:#7A3550;margin-top:4px}
+@keyframes goPulse{50%{transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){#goBuy{animation:none}}
+.embed #codeLook{display:none!important}
 @media (max-width:480px){.stage{aspect-ratio:1/1}.stage .hud{font-size:11.5px}}
 .embed .wrap{padding-block:8px 16px}
 .embed header{display:none}
@@ -104,6 +122,12 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
     <p>문구를 입력하면 실제 출력 모델로 3D 미리보기를 보여드려요.</p>
   </header>
 
+  <div class="setbox" id="codeLook">
+    <strong>주문 코드 조회</strong> <span class="note">(사장님용) · 주문 메모를 통째로 붙여넣어도 돼요</span>
+    <div class="row"><input id="codeIn" class="nin" type="text" placeholder="B1.… 코드 붙여넣기" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn primary" type="button" id="codeGo">불러오기</button></div>
+    <div class="row" id="codeList"></div>
+  </div>
+
   <div class="grid">
     <div class="stage-col">
       <div class="stage" id="stage">
@@ -120,7 +144,13 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 
     <div class="steps">
       <section class="step">
-        <h2><span class="n">01</span>문구 입력</h2>
+        <h2><span class="n">01</span>사이즈 선택</h2>
+        <div class="sizes" id="sizes"></div>
+        <p class="note" style="margin-top:8px">글자 세로 길이 기준이에요. 모든 글자에 같은 크기가 적용돼요.</p>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">02</span>문구 입력</h2>
         <label for="txt" class="note" style="display:block;margin-bottom:6px">영문 대문자 · 공백 · 줄바꿈</label>
         <textarea id="txt" rows="2" spellcheck="false" autocomplete="off">YEON
 ATELIER</textarea>
@@ -128,15 +158,9 @@ ATELIER</textarea>
       </section>
 
       <section class="step">
-        <h2><span class="n">02</span>사이즈 선택</h2>
-        <div class="sizes" id="sizes"></div>
-        <p class="note" style="margin-top:8px">글자 세로 길이 기준이에요. 모든 글자에 같은 크기가 적용돼요.</p>
-      </section>
-
-      <section class="step">
         <h2><span class="n">03</span>글자별 색상</h2>
         <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
-        <div class="swatches" id="swatches" role="group" aria-label="필라멘트 색상"></div>
+        <div class="swatches dots" id="swatches" role="group" aria-label="필라멘트 색상"></div>
         <div class="row">
           <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
           <span class="note" id="curInfo"></span>
@@ -152,11 +176,15 @@ ATELIER</textarea>
         </dl>
         <div class="total"><span>예상 금액</span><b id="sTotal">0원</b></div>
         <p class="note">배송비 별도 · 공백을 뺀 글자 1개씩 제작돼요.</p>
+        <div class="setbox" id="cartBox"></div>
         <div class="row">
-          <button class="btn primary" type="button" id="copy">주문 내용 복사</button>
+          <button class="btn" type="button" id="addCart">＋ 다른 사이즈 주문하기</button>
+          <button class="btn primary" type="button" id="toOrder" hidden>주문 내용 복사 + 옵션 적용</button>
+          <button class="btn primary" type="button" id="copy">주문 내용 복사 + 옵션 적용</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
-        <label class="note" for="copyText" style="display:block;margin-top:10px">복사한 내용을 주문서의 배송메모나 요청사항에 붙여넣어 주세요.</label>
+        <label class="note" for="copyText" id="copyNote" style="display:block;margin-top:10px">복사한 내용을 주문서의 <b>배송 시 요청사항</b>에 붙여넣어 주세요.</label>
+        <div id="goBuy" role="status"></div>
         <textarea class="copybox" id="copyText" readonly></textarea>
       </section>
     </div>
@@ -354,7 +382,7 @@ function renderSizes(){
 }
 $("sizes").addEventListener("click",e=>{const b=e.target.closest(".size"); if(!b) return; sizeIdx=+b.dataset.i; renderSizes(); setFuzzScale(); renderUI(false);});
 function renderSwatches(){
-  $("swatches").innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw" id="sw${i}" data-i="${i}" aria-pressed="${colors[cur]===i}"><i style="background:${h}"></i>${n}</button>`).join("");
+  $("swatches").innerHTML=COLORS.map(([n,h],i)=>`<button type="button" class="sw dot" id="sw${i}" data-i="${i}" aria-pressed="${colors[cur]===i}" title="${n}" aria-label="${n}"><i style="background:${h}"></i></button>`).join("");
 }
 $("swatches").addEventListener("click",e=>{
   const b=e.target.closest(".sw"); if(!b) return; const i=+b.dataset.i; lastColor=i;
@@ -408,14 +436,71 @@ function renderUI(rebuild){
   $("sText").textContent=textOut||"—";
   $("sSize").textContent=`${s.cm}cm (글자당 ${won(s.price)})`;
   $("sQty").textContent=`${p.n}개`;
-  $("sTotal").textContent=won(p.n*s.price);
+  $("sTotal").textContent=won(p.n*s.price+CART.reduce((a,x)=>a+x.total,0));
   $("hudSize").textContent=p.n?`글자 세로 ${s.cm}cm`:"—";
   // order text
   let k2=0; const per=[];
   p.lines.forEach(l=>l.forEach(k=>{if(k!==null){per.push(`${k2+1}. ${SHOW[k]||k} - ${COLORS[colors[k2]][0]}`);k2++;}}));
-  $("copyText").value=p.n?[`[버블레터 주문]`,`문구: ${textOut}`,`사이즈: ${s.cm}cm (글자 세로 기준)`,`수량: ${p.n}개 × ${won(s.price)} = ${won(p.n*s.price)}`,`글자별 색상:`,...per].join("\n"):"";
+  ORD=p.n?{name:textOut,cm:s.cm,n:p.n,total:p.n*s.price,code:encItem(p),long:[`[버블레터 주문]`,`문구: ${textOut}`,`사이즈: ${s.cm}cm (글자 세로 기준)`,`수량: ${p.n}개 × ${won(s.price)} = ${won(p.n*s.price)}`,`글자별 색상:`,...per].join("\n")}:null;
+  try{renderCart();}catch(e){}
+  if(!EMBED||$("copyText").style.display!=="block"){ const its=allItems(); $("copyText").value=its.length?packLong(its):""; }
 }
 let fitted=false;
+/* ===== 주문 코드: B1.<문구>~<사이즈><글자색…> (여러 개는 _ 로 이어요) =====
+   문구: A-Z 그대로, 0=띄어쓰기 1=줄바꿈 2=♥ 3=★ 4=! 5=-
+   사이즈: SIZES 순서(0,1,2) · 글자색: COLORS 순서를 36진수 한 자리씩
+   ※ SIZES·COLORS 순서를 바꾸면 예전 코드가 다르게 풀려요. 새 항목은 끝에만 추가해요. */
+let ORD=null, ordTimer=0;
+const CART=[], CIRC="①②③④⑤⑥⑦⑧⑨";
+const SYM2C={heart:"2",star:"3",excl:"4",dash:"5"}, C2SYM={"2":"♥","3":"★","4":"!","5":"-"};
+function encItem(p){ let t=""; p.lines.forEach((l,li)=>{ if(li) t+="1"; l.forEach(k=>{ t+=k===null?"0":(SYM2C[k]||k); }); });
+  return t+"~"+sizeIdx+colors.slice(0,p.n).map(c=>c.toString(36)).join(""); }
+function fullCode(items){ return "B1."+items.map(x=>x.code).join("_"); }
+function decCode(str){ const m=String(str||"").match(/B1\.([A-Za-z0-9~_]+)/); if(!m) return [];
+  return m[1].split("_").map(it=>{ const a=it.split("~"); if(a.length!==2||!a[1].length) return null;
+    const raw=a[0].toUpperCase().replace(/[^A-Z0-5]/g,""), txt=raw.replace(/[0-5]/g,d=>d==="0"?" ":d==="1"?"\n":C2SYM[d]);
+    const si=+a[1][0], cs=[...a[1].slice(1)].map(c=>parseInt(c,36)), n=parse(txt).n;
+    if(!(si>=0&&si<SIZES.length)||!n||cs.length<n||cs.some(c=>!(c>=0&&c<COLORS.length))) return null;
+    return {txt,si,cs}; }).filter(Boolean); }
+function applyItem(o){ txt.value=o.txt; sizeIdx=o.si; colors=o.cs.slice(); cur=0; renderSizes(); setFuzzScale(); onText(); }
+let LOADED=[];
+function showLoaded(sel){ $("codeList").innerHTML=LOADED.map((o,i)=>`<button type="button" class="btn${i===sel?" primary":""}" data-i="${i}">${CIRC[i]} ${o.txt.replace(/\n/g," / ")} · ${SIZES[o.si].cm}cm</button>`).join("")+(LOADED.length?`<span class="note">총 ${LOADED.length}개 · 눌러서 하나씩 보기</span>`:""); }
+function loadCode(str){ const its=decCode(str); if(!its.length){toastMsg("주문 코드를 찾지 못했어요");return false;} LOADED=its; CART.length=0; applyItem(its[0]); showLoaded(0); toastMsg(`주문 코드에서 ${its.length}개를 불러왔어요`,4000); return true; }
+$("codeGo").addEventListener("click",()=>loadCode($("codeIn").value));
+$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadCode($("codeIn").value);}});
+$("codeList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(!b) return; applyItem(LOADED[+b.dataset.i]); showLoaded(+b.dataset.i);});
+function toastMsg(t,ms){ $("toast").textContent=t; clearTimeout(toastMsg.t); toastMsg.t=setTimeout(()=>$("toast").textContent="",ms||3000); }
+function allItems(){ return ORD?CART.concat([ORD]):CART.slice(); }
+function packText(items){ return "[주문 정보예요 · 지우지 말아 주세요] "+items.map((x,i)=>(items.length>1?CIRC[i]+" ":"")+x.name+" "+x.cm+"cm "+x.n+"자").join(" / ")+" // "+fullCode(items); }
+function packLong(items){ const body=items.length===1?items[0].long:items.map((x,i)=>CIRC[i]+"번\n"+x.long).join("\n\n")+"\n\n총 "+items.length+"개 · 합계 "+won(items.reduce((a,x)=>a+x.total,0));
+  return body+"\n\n주문 코드: "+fullCode(items); }
+function renderCart(){ const b=$("cartBox"); b.style.display=CART.length?"block":"none"; if(!CART.length){b.innerHTML="";return;}
+  b.innerHTML=`<strong>담은 버블레터 ${CART.length}개</strong>`+CART.map((it,i)=>`<div class="cartRow"><span>${CIRC[i]} ${it.name} · ${it.cm}cm · ${won(it.total)}</span><button type="button" class="btn cartDel" data-i="${i}" aria-label="${CIRC[i]} 빼기">빼기</button></div>`).join("")
+    +`<div class="note" style="margin-top:8px">${ORD?`지금 화면의 문구까지 <b>총 ${CART.length+1}개</b>가 주문에 들어가요`:`담은 <b>${CART.length}개</b>가 주문에 들어가요`}</div>`; }
+$("cartBox").addEventListener("click",e=>{const b=e.target.closest(".cartDel"); if(!b) return; CART.splice(+b.dataset.i,1); renderUI(false); toastMsg("뺐어요");});
+$("addCart").addEventListener("click",()=>{ if(!ORD){toastMsg("문구를 먼저 넣어 주세요");return;} if(CART.length>=8){toastMsg("한 번에 9개까지 담을 수 있어요");return;}
+  CART.push(ORD); txt.value=""; onText(); toastMsg(`${CIRC[CART.length-1]} ${CART[CART.length-1].name}을(를) 담았어요 · 다음 문구를 넣어 주세요`,5000);
+  const st=txt.closest(".step"); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash"); txt.focus({preventScroll:true});
+  const y=st.getBoundingClientRect().top+scrollY;
+  if(EMBED&&parent!==window){ try{parent.postMessage({bubbleGoto:y},"*");}catch(e){} } else st.scrollIntoView({block:"start",behavior:"smooth"}); });
+/* 쇼핑몰 주문서에 바로 넣기 (상세설명 안에서만): 사이즈 옵션 + 수량(글자 수) + 배송 시 요청사항 */
+if(EMBED){ const b=$("toOrder"); b.hidden=false; $("copy").hidden=true; $("copyText").style.display="none";
+  $("copyNote").innerHTML="누르면 <b>사이즈 옵션 · 수량(글자 수)</b>이 적용되고 <b>주문 정보</b>가 복사돼요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b> → <b>배송 시 요청사항(비고란)</b>에 붙여넣기";
+  const goBuy=c=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"아래 칸의 주문 정보를 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
+  let copied=false, lastText="";
+  const showText=()=>{const c=$("copyText"); c.style.display="block"; c.value=lastText; c.focus(); c.select();};
+  b.addEventListener("click",()=>{ const items=allItems(); if(!items.length){toastMsg("문구를 먼저 넣어 주세요");return;}
+    const text=packText(items); lastText=text;
+    if(text.length>1000) toastMsg("주문 정보가 길어요 · 나눠서 주문해 주세요",8000);
+    const send=c=>{copied=c; if(!c) showText(); try{parent.postMessage({bubbleOrder:{text,items:items.map(x=>({cm:x.cm,n:x.n})),copied:c}},"*");}catch(e){}
+      clearTimeout(ordTimer); ordTimer=setTimeout(()=>toastMsg(c?"주문 정보를 복사했어요 · 사이즈와 수량은 직접 골라 주세요":"아래 주문 정보를 복사해서 배송 시 요청사항에 붙여넣어 주세요",8000),1500);};
+    try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
+  window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(ordTimer);
+    if(d.picked||d.bubbleOrderDone) goBuy(copied);
+    if(d.bubbleOrderDone) toastMsg("옵션과 배송 시 요청사항에 넣었어요",4000);
+    else if(d.picked) toastMsg(copied?"옵션을 적용하고 주문 정보도 복사했어요 · 구매하기 → 배송 시 요청사항(비고란)에 붙여넣어 주세요":"옵션을 적용했어요 · 아래 주문 정보를 복사해서 구매하기 → 배송 시 요청사항에 붙여넣어 주세요",8000);
+    else toastMsg(copied?"주문 정보를 복사했어요 · 사이즈와 수량은 직접 골라 주세요":"사이즈와 수량은 직접 고르고, 아래 주문 정보를 복사해서 붙여넣어 주세요",8000);});
+}
 $("copy").addEventListener("click",()=>{
   const t=$("copyText").value; if(!t) return;
   const ok=()=>{$("toast").textContent="복사했어요";setTimeout(()=>$("toast").textContent="",2200)};
@@ -425,6 +510,7 @@ $("copy").addEventListener("click",()=>{
 $("vFront").onclick=()=>fit("front"); $("vAngle").onclick=()=>fit("angle"); $("vTop").onclick=()=>fit("top");
 
 renderSizes(); setFuzzScale(); renderUI(false);
+{ const q=new URLSearchParams(location.search).get("code")||decodeURIComponent(location.hash.slice(1)); if(q&&/B1\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
 try{ initThree(); }catch(e){ $("loading").textContent="이 기기에서는 3D 미리보기를 열 수 없어요. 아래에서 색과 금액은 그대로 정할 수 있어요."; }
 Promise.all([fetch("glyphs.json").then(r=>r.json()),fetch("glyphs.b64.txt").then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})])
   .then(([idx,bin])=>{glyphData={idx,bin}; $("loading").hidden=true; renderUI(true); fit("angle");})
