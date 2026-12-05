@@ -164,7 +164,7 @@ dl.sum dd{margin:0}
         <h2><span class="n">04</span>끝 마감</h2>
         <div class="opts" id="endOpts">
           <button type="button" class="opt" data-v="bead">갈색 비즈 매듭 (기본)</button>
-          <button type="button" class="opt" data-v="cap">금색 마감</button>
+          <button type="button" class="opt" data-v="cap">금색 마감 <small style="font-weight:700;color:var(--accent)">+500원</small></button>
         </div>
       </section>
 
@@ -223,7 +223,7 @@ function renderUI(rebuild){
   $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
   $("sSide").textContent=side.length?side.map(t=>cname(t)).join(" → "):"없음";
   $("sCord").textContent=CORDS[cordI][0];
-  $("sEnd").textContent=endS==="cap"?"금색 마감":"갈색 비즈 매듭";
+  $("sEnd").textContent=endS==="cap"?"금색 마감 (+500원)":"갈색 비즈 매듭";
   $("hud").textContent=`참 ${ms.length+sv.length}개`;
   $("stage").style.background=BGS[bgI];
   if(rebuild) build();
