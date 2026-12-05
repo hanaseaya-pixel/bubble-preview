@@ -170,7 +170,7 @@ dl.sum dd{margin:0}
 
       <section class="step">
         <h2><span class="n">05</span>주문 내용</h2>
-        <p class="note" style="margin:-4px 0 8px">기본 구성 6,500원 · 왼쪽 줄 참 2개 + 비즈 3개 / 오른쪽 줄 참 1개 + 비즈 2개</p>
+        <p class="note" style="margin:-4px 0 8px">기본 구성 6,500원 · 왼쪽 줄 참 2개 + 비즈 3개 / 오른쪽 줄 참 1개 + 비즈 2개<br>추가: 참 1개당 1,500원 · 비즈 1개당 200원 · 금색 마감 500원</p>
         <dl class="sum">
           <dt>참</dt><dd id="sMain">—</dd>
           <dt>옆 줄 참</dt><dd id="sSide">—</dd>
@@ -206,6 +206,13 @@ const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
 let seq=["g","jesus","g","cross","g"], side=["b","angel_boy","b"], topS="knot", cordI=0, endS="bead", bgI=0;
 const BASE=6500; // 기본: 왼쪽 참2·비즈3 + 오른쪽 참1·비즈2
+function priceOf(){ const won=n=>n.toLocaleString("ko-KR")+"원", extra=[]; let t=BASE;
+  const mc=seq.filter(x=>!BEADN[x]).length, mb=seq.length-mc, sc=side.filter(x=>!BEADN[x]).length, sb=side.length-sc;
+  const xc=Math.max(0,mc-2)+Math.max(0,sc-1), xb=Math.max(0,mb-3)+Math.max(0,sb-2);
+  if(xc){t+=xc*1500; extra.push(`참 추가 ${xc}개 ${won(xc*1500)}`);}
+  if(xb){t+=xb*200; extra.push(`비즈 추가 ${xb}개 ${won(xb*200)}`);}
+  if(endS==="cap"){t+=500; extra.push("금색 마감 500원");}
+  return {total:t,extra}; }
 const BEADN={g:"금색 링",b:"갈색 링"}, MAXT=12;
 const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
 const charmsOf=()=>seq.filter(t=>!BEADN[t]);
@@ -226,7 +233,7 @@ function renderUI(rebuild){
   $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
   $("sSide").textContent=side.length?side.map(t=>cname(t)).join(" → "):"없음";
   $("sCord").textContent=CORDS[cordI][0];
-  $("sPrice").textContent=(BASE+(endS==="cap"?500:0)).toLocaleString("ko-KR")+"원"+(endS==="cap"?" (금색 마감 포함)":"");
+  { const p=priceOf(); $("sPrice").innerHTML=p.total.toLocaleString("ko-KR")+"원"+(p.extra.length?`<br><small style="font-weight:500;color:var(--muted)">기본 6,500원 + ${p.extra.join(" + ")}</small>`:""); }
   $("sEnd").textContent=endS==="cap"?"금색 마감 (+500원)":"갈색 비즈 매듭";
   $("hud").textContent=`참 ${ms.length+sv.length}개`;
   $("stage").style.background=BGS[bgI];
