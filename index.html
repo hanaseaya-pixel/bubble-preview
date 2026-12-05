@@ -82,6 +82,9 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
 .total b{font-family:var(--display);font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
 .copybox{text-transform:none;letter-spacing:0;width:100%;margin-top:10px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:120px}
 .toast{font-size:13px;color:var(--accent);font-weight:700}
+.strip-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.strip-box .gchips{margin:0}
+.embed .strip-box{padding:8px 10px}
 .setbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
 .nin{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--panel);color:var(--ink)}
 #cartBox{display:none;margin-top:10px}
@@ -139,6 +142,7 @@ textarea{width:100%;font:inherit;font-size:20px;letter-spacing:.06em;text-transf
         <button class="btn" type="button" id="vAngle">비스듬히</button>
         <button class="btn" type="button" id="vTop">위에서</button>
       </div>
+      <div class="strip-box"><b>글자 고르기</b><div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div><p class="note">글자를 누르고 아래 03에서 색을 골라요 · 3D에서 글자를 눌러도 돼요</p></div>
       <p class="note"><b>보송보송한 퍼지 질감</b>으로 출력해요. 표면 전체에 오돌토돌한 결이 있어요.<br>모니터 화면과 실제 필라멘트(무광 PLA) 색감은 조금 다를 수 있어요.</p>
     </div>
 
@@ -159,7 +163,6 @@ ATELIER</textarea>
 
       <section class="step">
         <h2><span class="n">03</span>글자별 색상</h2>
-        <div class="gchips" id="gchips" role="group" aria-label="색을 바꿀 글자 선택"></div>
         <div class="swatches dots" id="swatches" role="group" aria-label="필라멘트 색상"></div>
         <div class="row">
           <button class="btn" type="button" id="applyAll">이 색을 모든 글자에 적용</button>
