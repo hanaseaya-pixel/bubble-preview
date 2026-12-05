@@ -303,7 +303,7 @@ const EXTRA_PRICE = 500;      // 6글자부터 1글자당 추가
 const ASM_PRICE = 1000;       // 완성품 제작 요청
 const COLORS = [
   ["코랄 핑크","#ECB7CD"],["라일락 퍼플","#9983BD"],["로얄 블루","#1F2D66"],["마룬","#872C45"],["레드","#C43E3D"],
-  ["아몬드 크림","#EED97A"],["만다린","#F47B20"],["아이스 블루","#92B2E3"],["모스 그린","#86CB9A"],["나이트스톤 블랙","#232323"],
+  ["아몬드 옐로우","#EED97A"],["오렌지","#F47B20"],["아이스 블루","#92B2E3"],["모스 그린","#86CB9A"],["나이트스톤 블랙","#232323"],
 ];
 const FACE_HEX = "#F4F4F0";   // 글자 앞면(흰색 고정)
 const MAX = 9;
@@ -323,7 +323,7 @@ const szText=id=>{const z=CSIZE[id]; return z?`${z[0]} × ${z[1]}cm`:"";};
 const cname=id=>isFl(id)?`꽃 (${COLORS[flColor(id)][0]})`:(CHARMS.find(c=>c[0]===id)||[0,id])[1];
 const flowerSVG=(hex,size)=>`<svg width="${size}" height="${size}" viewBox="-12 -12 24 24">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos((a-90)*Math.PI/180)*5.6).toFixed(2)}" cy="${(Math.sin((a-90)*Math.PI/180)*5.6).toFixed(2)}" r="5" fill="${hex}"/>`).join("")}<circle r="4.6" fill="${hex}"/><circle r="2.2" fill="#fff" stroke="rgba(0,0,0,.15)" stroke-width=".5"/></svg>`;
 /* 세트 구성: [맨 앞 꽃] [캐릭터 참 1개] [알파벳 1~5] [맨 뒤 꽃] — 순서 고정 */
-let flF=ci("모스 그린"), flB=ci("만다린"), charm="panda";
+let flF=ci("모스 그린"), flB=ci("오렌지"), charm="panda";
 const CORDS=[["형광핑크","#FF5FA2"],["퍼플","#7E5BC2"],["옐로우","#F2D27A"],["오렌지","#E9A53A"],["라이트블루","#A9C4E8"]];
 let cordI=2;
 const cordSVG=hex=>`<svg width="38" height="38" viewBox="0 0 38 38"><path d="M4 26 C10 6, 16 34, 22 14 S32 10, 34 22" fill="none" stroke="${hex}" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -337,7 +337,7 @@ function renderCharms(){ $("cgrid").innerHTML=CHARMS.map(([id,n])=>`<button type
 $("cdSw").addEventListener("click",e=>{const b=e.target.closest(".sw"); if(!b) return; cordI=+b.dataset.i; renderCord(); renderUI(true);});
 $("cgrid").addEventListener("click",e=>{const b=e.target.closest(".ccard[data-id]"); if(!b) return; charm=b.dataset.id; syncSet(); renderCharms(); renderUI(true); fit(view);});
 renderFlower(); renderCharms(); renderCord();
-const SEG=[{label:"첫째 칸",val:"JI",c:ci("모스 그린")},{label:"둘째 칸",val:"WOO",c:ci("만다린")},{label:"셋째 칸",val:"",c:ci("라일락 퍼플")}];
+const SEG=[{label:"첫째 칸",val:"JI",c:ci("모스 그린")},{label:"둘째 칸",val:"WOO",c:ci("오렌지")},{label:"셋째 칸",val:"",c:ci("라일락 퍼플")}];
 let colors=[];
 
 function parse(raw){
