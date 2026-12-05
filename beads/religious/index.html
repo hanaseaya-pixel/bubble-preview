@@ -25,7 +25,10 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,38px);lin
 header p{margin:4px 0 0;color:var(--muted)}
 .grid{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1fr);gap:24px;align-items:start}
 .stage-col{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
-.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:18px;aspect-ratio:3/4;overflow:hidden;touch-action:none}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:18px;aspect-ratio:1/1;overflow:hidden;touch-action:none}
+.comp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.comp>b{display:block;font-size:14px;margin-bottom:2px}
+.comp h3.sub{margin:8px 0 6px}
 .stage canvas{display:block;width:100%;height:100%}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
 .hud{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);pointer-events:none}
@@ -83,7 +86,6 @@ dl.sum dd{margin:0}
 .embed header{display:none}
 .embed .wrap{padding:8px 0 12px}
 @media (min-width:480px){.embed .wrap{padding:8px}}
-.embed .grid{grid-template-columns:minmax(0,1fr)}
 .embed .stage-col{position:static}
 /* 폰: 왼쪽에 길쭉한 미리보기가 따라오고, 오른쪽에 선택사항 */
 @media (max-width:760px){
@@ -128,6 +130,7 @@ dl.sum dd{margin:0}
         <div class="hud"><span id="hud">—</span><span id="hudR">드래그로 돌려보기</span></div>
       </div>
       <div class="bgpick" id="bgPick" role="group" aria-label="미리보기 배경 색">배경</div>
+      <div class="comp" id="comp" hidden><b>키링 구성</b></div>
     </div>
 
     <div class="steps">
@@ -141,9 +144,9 @@ dl.sum dd{margin:0}
           <button type="button" class="opt" data-b="b"><i style="background:#5E301F"></i>＋ 갈색 링</button>
           <button type="button" class="opt" data-b="clr" style="margin-left:auto">모두 지우기</button>
         </div>
-        <h3 class="sub"><span class="n2">01-3</span> 꿰는 순서 <small>완성 모양</small></h3>
+        <div id="seqW1"><h3 class="sub"><span class="n2">01-3</span> 꿰는 순서 <small>왼쪽 줄</small></h3>
         <div class="seq" id="seq" aria-label="꿰는 순서"></div>
-        <p class="note" style="margin:0">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
+        <p class="note" style="margin:0">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p></div>
       </section>
 
       <section class="step" id="sideStep">
@@ -156,9 +159,9 @@ dl.sum dd{margin:0}
           <button type="button" class="opt" data-b="b"><i style="background:#5E301F"></i>＋ 갈색 링</button>
           <button type="button" class="opt" data-b="clr" style="margin-left:auto">모두 지우기</button>
         </div>
-        <h3 class="sub"><span class="n2">02-3</span> 꿰는 순서 <small>완성 모양</small></h3>
+        <div id="seqW2"><h3 class="sub"><span class="n2">02-3</span> 꿰는 순서 <small>오른쪽 줄</small></h3>
         <div class="seq" id="sseq" aria-label="옆 줄 꿰는 순서"></div>
-        <p class="note" style="margin:0">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p>
+        <p class="note" style="margin:0">위에서부터 순서대로 꿰어져요 · <b>꾹 눌러 끌면 자리 바꾸기</b> · 살짝 누르면 빠져요</p></div>
       </section>
 
       <section class="step">
@@ -321,10 +324,14 @@ $("asmOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!
 /* 쇼핑몰(iframe) 안 폰 화면: 부모가 보내 주는 스크롤 위치로 미리보기를 따라오게 */
 if(EMBED){ const col=document.querySelector(".stage-col"), grid=document.querySelector(".grid"); let vh=0;
   window.addEventListener("message",e=>{const d=e.data; if(!d||typeof d.bubbleScroll!=="number") return;
-    if(innerWidth>760){col.style.transform=""; stage.style.height=""; return;}
-    if(d.bubbleVH&&Math.abs(d.bubbleVH-vh)>40){ vh=d.bubbleVH; stage.style.height=Math.max(360,Math.min(760,vh-70))+"px"; }
+    if(innerWidth>760) stage.style.height="";
+    else if(d.bubbleVH&&Math.abs(d.bubbleVH-vh)>40){ vh=d.bubbleVH; stage.style.height=Math.max(360,Math.min(760,vh-70))+"px"; }
     const top=grid.getBoundingClientRect().top+scrollY, max=Math.max(0,grid.offsetHeight-col.offsetHeight);
     col.style.transform="translateY("+Math.round(Math.min(max,Math.max(0,d.bubbleScroll+8-top)))+"px)"; }); }
+/* 넓은 화면: 꿰는 순서 칸을 왼쪽 미리보기 아래 '키링 구성'으로 옮기기 (폰은 그대로) */
+(function(){ const mq=matchMedia("(min-width:761px)"), comp=$("comp"), a=$("seqW1"), b=$("seqW2"), ha=a.parentNode, hb=b.parentNode, na=a.nextSibling, nb=b.nextSibling;
+  function place(){ if(mq.matches){ comp.append(a,b); comp.hidden=false; } else { ha.insertBefore(a,na); hb.insertBefore(b,nb); comp.hidden=true; } }
+  mq.addEventListener("change",place); place(); })();
 $("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
 $("bgPick").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; bgI=+b.dataset.i; renderUI(false);});
 
