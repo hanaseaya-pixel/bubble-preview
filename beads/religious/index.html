@@ -319,8 +319,8 @@ $("asmOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!
 { let copied=false, timer=0; const btn=$("orderBtn");
   const say=(t,ms)=>{ $("toast").textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>$("toast").textContent="",ms||4000); };
   const showText=t=>{const c=$("copyText"); c.style.display="block"; c.value=t; c.focus(); c.select();};
-  const goBuy=c=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 내용을 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
-  if(EMBED){ btn.textContent="주문 내용 복사 + 옵션 적용"; $("copyNote").innerHTML="누르면 옵션이 적용되고 <b>주문 내용</b>이 복사돼요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b> → <b>배송 시 요청사항(비고란)</b>에 붙여넣기"; }
+  const goBuy=(c,memo)=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(memo?"주문 메모가 옵션 칸에 자동으로 들어갔어요 · 붙여넣지 않아도 돼요":c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 내용을 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
+  if(EMBED){ btn.textContent="주문 내용 복사 + 옵션 적용"; $("copyNote").innerHTML="누르면 <b>옵션</b>과 <b>주문 메모</b>가 자동으로 들어가요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b>"; }
   btn.addEventListener("click",()=>{ if(!charmsOf().length){say("참을 하나 이상 골라 주세요");return;}
     const text=orderText(), p=priceOf();
     const send=c=>{ copied=c; if(!c) showText(text);
@@ -329,8 +329,8 @@ $("asmOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!
       else { say(c?"주문 내용을 복사했어요":"아래 내용을 복사해 주세요",5000); goBuy(c); } };
     try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
   window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(timer);
-    if(d.picked||d.bubbleOrderDone) goBuy(copied);
-    if(d.bubbleOrderDone) say("옵션과 배송 시 요청사항에 넣었어요",4000);
+    if(d.picked||d.bubbleOrderDone) goBuy(copied,!!d.filled);
+    if(d.bubbleOrderDone) say("옵션과 주문 메모를 넣었어요 · 아래 [구매하기]를 눌러 주세요",6000);
     else if(d.picked) say(copied?"옵션을 적용하고 주문 내용도 복사했어요 · 구매하기 → 배송 시 요청사항(비고란)에 붙여넣어 주세요":"옵션을 적용했어요 · 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);
     else say(copied?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"옵션은 직접 고르고, 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);});
 }
