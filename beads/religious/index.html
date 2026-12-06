@@ -81,6 +81,13 @@ dl.sum dd{margin:0}
 #goBuy small{display:block;font-size:12.5px;font-weight:600;color:#7A3550;margin-top:4px}
 @keyframes goPulse{50%{transform:scale(1.02)}}
 @media (prefers-reduced-motion:reduce){#goBuy{animation:none}}
+#codeLook{margin:0 0 14px;padding:12px 14px}
+#codeLook .row{display:flex;gap:8px;margin-top:8px}
+#codeIn{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+#codeGo{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+#codeList{margin-top:8px}
+#codeList .opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.embed #codeLook{display:none!important}
 .copybox{display:none;width:100%;margin-top:8px;min-height:90px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:10px;padding:8px}
 /* 쇼핑몰 상세설명 안(iframe) */
 .embed header{display:none}
@@ -123,6 +130,12 @@ dl.sum dd{margin:0}
     <h1>천사의 선물 예수님 십자가 키링</h1>
     <p>참과 비즈, 줄 색을 고르면 실제 모양을 미리 볼 수 있어요</p>
   </header>
+
+  <div class="step" id="codeLook">
+    <strong>주문 코드 조회</strong> <span class="note">(사장님용) · 주문 메모를 통째로 붙여넣어도 돼요</span>
+    <div class="row"><input id="codeIn" type="text" placeholder="R1.… 코드 붙여넣기" autocomplete="off" spellcheck="false"><button class="opt" type="button" id="codeGo">불러오기</button></div>
+    <div class="opts" id="codeList"></div>
+  </div>
   <div class="grid">
     <div class="stage-col">
       <div class="stage" id="stage">
@@ -429,6 +442,23 @@ function makeThumbs(){ const R=new THREE.WebGLRenderer({antialias:true,alpha:tru
   for(const [id] of CHARMS){ const c=charmMesh(id); S.add(c.g); const s=Math.max(c.w,c.h)*1.08; const d=s/(2*Math.tan(14*Math.PI/180)); C.position.set(0,0,d+12); C.lookAt(0,0,5); R.render(S,C); THUMB[id]=R.domElement.toDataURL("image/png"); S.remove(c.g); }
   R.dispose(); }
 
+/* 주문 코드 조회: 주문 메모 속 R1.… 코드를 찾아 디자인 복원 (여러 개는 _ 로 이어 붙임) */
+function decTok(str){ const out=[]; for(const ch of str){ if(ch==="g"||ch==="b") out.push(ch); else if(/[0-9]/.test(ch)&&CHARMS[+ch]) out.push(CHARMS[+ch][0]); else return null; } return out; }
+function decCode(str){ const m=String(str||"").match(/R1\.([0-9gbc~_]+)/); if(!m) return [];
+  return m[1].split("_").map(it=>{ const a=it.split("~"); if(a.length!==3) return null; const s=decTok(a[0]), d=decTok(a[1]), x=a[2];
+    if(!s||!d||!/^[0-9][cb][01]$/.test(x)||+x[0]>=CORDS.length) return null;
+    if(!s.some(t=>!BEADN[t])||s.filter(t=>!BEADN[t]).length>MAXN||d.filter(t=>!BEADN[t]).length>2||s.length>MAXT||d.length>8) return null;
+    return {seq:s,side:d,cord:+x[0],end:x[1]==="c"?"cap":"bead",asm:+x[2]}; }).filter(Boolean); }
+const nameOf=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[,id])[1];
+let LOADED=[];
+function applyCode(o){ seq=o.seq.slice(); side=o.side.slice(); cordI=o.cord; endS=o.end; asm=o.asm; renderUI(true); }
+function showLoaded(sel,msg){ $("codeList").innerHTML=LOADED.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${i===sel}">${i+1}. ${o.seq.filter(t=>!BEADN[t]).map(nameOf).join("·")}${o.side.some(t=>!BEADN[t])?" / "+o.side.filter(t=>!BEADN[t]).map(nameOf).join("·"):""}${o.asm?" · 완성품":""}</button>`).join("")+(msg?`<span class="note">${msg}</span>`:""); }
+function loadCode(str){ const its=decCode(str); if(!its.length){ LOADED=[]; showLoaded(-1,"주문 코드(R1.…)를 찾지 못했어요"); return false; }
+  LOADED=its; applyCode(its[0]); showLoaded(0,its.length>1?`총 ${its.length}개 · 눌러서 하나씩 보기`:"불러왔어요"); return true; }
+$("codeGo").addEventListener("click",()=>loadCode($("codeIn").value));
+$("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadCode($("codeIn").value);}});
+$("codeList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(!b) return; applyCode(LOADED[+b.dataset.i]); showLoaded(+b.dataset.i,LOADED.length>1?`총 ${LOADED.length}개 · 눌러서 하나씩 보기`:"");});
+{ let q=new URLSearchParams(location.search).get("code"); if(!q) try{q=decodeURIComponent(location.hash.slice(1));}catch(e){q="";} if(q&&/R1\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
 initThree(); renderUI(false);
 Promise.all([fetch("charms.json?v=1").then(r=>r.json()),fetch("charms.b64.txt?v=1").then(r=>r.text())]).then(([idx,b64])=>{
   const b=atob(b64.trim()),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); cdata={idx,bin:u.buffer};
