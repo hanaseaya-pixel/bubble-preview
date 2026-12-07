@@ -233,7 +233,7 @@ dl.sum dd{margin:0}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const EMBED=/[?&]embed/.test(location.search);
+const EMBED=/[?&]embed/.test(location.search), NAVER=!EMBED&&/[?&](n=1|naver)/.test(location.search);
 if(EMBED){
   document.documentElement.classList.add("embed");
   const send=()=>{try{parent.postMessage({bubblePreviewHeight:Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)},"*");}catch(e){}};
@@ -335,14 +335,15 @@ $("asmOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!
 { let copied=false, timer=0; const btn=$("orderBtn");
   const say=(t,ms)=>{ $("toast").textContent=t; clearTimeout(say.t); say.t=setTimeout(()=>$("toast").textContent="",ms||4000); };
   const showText=t=>{const c=$("copyText"); c.style.display="block"; c.value=t; c.focus(); c.select();};
-  const goBuy=(c,memo)=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(memo?"주문 메모가 옵션 칸에 자동으로 들어갔어요 · 붙여넣지 않아도 돼요":c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 내용을 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
+  const goBuy=(c,memo)=>{if(NAVER){const it=allItems(), g=$("goBuy"); g.innerHTML=(c?"✓ 주문코드를 복사했어요!":"위 칸의 주문코드를 복사해 주세요")+"<br><span style=\"font-size:19px\">스마트스토어로 돌아가서<br>옵션 [주문코드] 칸에 붙여넣어 주세요</span><small>"+(it.length>1?"키링 "+it.length+"개 · 키링마다 참 개수 옵션을 하나씩 추가해 주세요":"참 개수 옵션은 <b>참 "+Math.min(5,Math.max(2,it[0].nc))+"개</b>"+(it[0].nc<=2?" (기본)":"")+"로 골라 주세요")+"</small>"; g.style.display="block"; return;}const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(memo?"주문 메모가 옵션 칸에 자동으로 들어갔어요 · 붙여넣지 않아도 돼요":c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 내용을 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
+  if(NAVER){ btn.textContent="주문코드 복사"; $("copyNote").innerHTML="복사한 주문코드를 스마트스토어 옵션 <b>[주문코드]</b> 칸에 붙여넣어 주세요"; }
   if(EMBED){ btn.textContent="주문 내용 복사 + 옵션 적용"; $("copyNote").innerHTML="누르면 <b>옵션</b>과 <b>주문 메모</b>가 자동으로 들어가요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b>"; }
   btn.addEventListener("click",()=>{ const items=allItems(); if(!items.length){say("참을 하나 이상 골라 주세요");return;}
     const text=packText(items), p=items[items.length-1];
     const send=c=>{ copied=c; if(!c) showText(text);
       if(EMBED&&parent!==window){ try{parent.postMessage({bubbleOrder:{text,side:side.length>0,nc:p.nc,xb:p.xb,cap:p.cap,asm:p.asm,items:items.map(x=>({nc:x.nc,xb:x.xb,cap:x.cap,asm:x.asm,code:"R1."+x.code})),copied:c}},"*");}catch(e){}
         clearTimeout(timer); timer=setTimeout(()=>say(c?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"아래 주문 내용을 복사해서 배송 시 요청사항에 붙여넣어 주세요",8000),1500); }
-      else { say(c?"주문 내용을 복사했어요":"아래 내용을 복사해 주세요",5000); goBuy(c); } };
+      else { say(c?(NAVER?"주문코드를 복사했어요":"주문 내용을 복사했어요"):"아래 내용을 복사해 주세요",5000); goBuy(c); } };
     try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
   window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(timer);
     if(d.picked||d.bubbleOrderDone) goBuy(copied,!!d.filled);
