@@ -208,7 +208,7 @@ dl.sum dd{margin:0}
 
       <section class="step">
         <h2><span class="n">06</span>주문 내용</h2>
-        <p class="note" style="margin:-4px 0 8px">기본 4,000원 · 왼쪽 줄 참 2개 + 비즈 3개<br>참 3개 (왼쪽·오른쪽 합쳐서) 5,000원 · 참 4개부터 1개당 +1,500원<br>추가: 비즈 1개당 200원 (왼쪽 3개·오른쪽 2개 넘으면) · 금색 마감 500원 · 완성품 제작 1,000원</p>
+        <p class="note" style="margin:-4px 0 8px">기본 4,000원 · 왼쪽 줄 참 2개 · 비즈 5개까지 포함<br>참 3개 (왼쪽·오른쪽 합쳐서) 5,000원 · 참 4개부터 1개당 +1,500원<br>추가: 비즈 1개당 200원 (왼쪽·오른쪽 합쳐서 5개 넘으면) · 금색 마감 500원 · 완성품 제작 1,000원</p>
         <dl class="sum">
           <dt>참</dt><dd id="sMain">—</dd>
           <dt>옆 줄 참</dt><dd id="sSide">—</dd>
@@ -254,7 +254,7 @@ let seq=["g","jesus","g","cross","g"], side=[], topS="knot", cordI=0, endS="bead
 function charmBase(n){ return n>=3?5000+(n-3)*1500:4000; }
 function priceOf(){ const won=n=>n.toLocaleString("ko-KR")+"원", extra=[];
   const mc=seq.filter(x=>!BEADN[x]).length, mb=seq.length-mc, sc=side.filter(x=>!BEADN[x]).length, sb=side.length-sc;
-  const nc=Math.max(1,mc+sc), xb=Math.max(0,mb-3)+Math.max(0,sb-2); let t=charmBase(nc), base=t;
+  const nc=Math.max(1,mc+sc), xb=Math.max(0,mb+sb-5); let t=charmBase(nc), base=t;
   if(xb){t+=xb*200; extra.push(`비즈 추가 ${xb}개 ${won(xb*200)}`);}
   if(endS==="cap"){t+=500; extra.push("금색 마감 500원");}
   if(asm){t+=1000; extra.push("완성품 제작 1,000원");}
