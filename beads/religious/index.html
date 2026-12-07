@@ -3,18 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>천사의 선물 예수님 십자가 키링 | 연 아뜰리에</title>
-<!-- seo -->
-<meta name="description" content="예수님, 십자가, 천사 참으로 만드는 성물 키링. 참과 비즈, 줄 색을 고르면 실제 모양을 3D로 미리 볼 수 있어요. 선물용으로 좋아요.">
-<link rel="canonical" href="https://hanaseaya-pixel.github.io/bubble-preview/beads/religious/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="연 아뜰리에">
-<meta property="og:title" content="천사의 선물 예수님 십자가 키링 | 연 아뜰리에">
-<meta property="og:description" content="예수님, 십자가, 천사 참으로 만드는 성물 키링. 참과 비즈, 줄 색을 고르면 실제 모양을 3D로 미리 볼 수 있어요. 선물용으로 좋아요.">
-<meta property="og:url" content="https://hanaseaya-pixel.github.io/bubble-preview/beads/religious/">
-<meta property="og:image" content="https://hanaseaya-pixel.github.io/bubble-preview/beads/charms/keyrings.jpg">
-<meta property="og:locale" content="ko_KR">
-<!-- /seo -->
+<title>천사의 선물 예수님 십자가 키링 미리보기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -280,9 +269,7 @@ function snapItem(){ const p=priceOf(), nm=a=>a.map(t=>cname(t).replace(/ /g,"")
     name:cn(seq)+(side.some(t=>!BEADN[t])?" / "+cn(side):""),
     lines:"왼쪽: "+nm(seq)+(side.length?"\n오른쪽: "+nm(side):"\n오른쪽 줄 없음")+"\n줄 "+CORDS[cordI][0]+" · "+(endS==="cap"?"금색 마감":"갈색 비즈 매듭")+" · "+(asm?"완성품":"키트")+" · "+wonS(p.total)}; }
 function allItems(){ return charmsOf().length?CART.concat([snapItem()]):CART.slice(); }
-function packText(items){ const head="[주문 정보예요 · 지우지 말아 주세요] R1."+items.map(x=>x.code).join("_");
-  if(items.length===1) return head+"\n"+items[0].lines;
-  return head+"\n"+items.map((x,i)=>CIRC[i]+"번 키링\n"+x.lines).join("\n")+"\n총 "+items.length+"개 · 합계 "+wonS(items.reduce((a,x)=>a+x.total,0)); }
+function packText(items){ return "R1."+items.map(x=>x.code).join("_"); }
 function orderText(){ return packText(allItems()); }
 const BEADN={g:"금색 링",b:"갈색 링"}, MAXT=12;
 const cname=id=>BEADN[id]||(CHARMS.find(c=>c[0]===id)||[0,"—"])[1];
