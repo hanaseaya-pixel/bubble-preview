@@ -3,18 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>알파벳 이름 키링 만들기 키트 | 연 아뜰리에</title>
-<!-- seo -->
-<meta name="description" content="알파벳 비즈와 캐릭터 참, 꽃 비즈로 나만의 이름 키링을 만들어요. 색과 참을 고르면 3D로 미리 볼 수 있어요. 키트 4,500원.">
-<link rel="canonical" href="https://hanaseaya-pixel.github.io/bubble-preview/beads/keyring/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="연 아뜰리에">
-<meta property="og:title" content="알파벳 이름 키링 만들기 키트 | 연 아뜰리에">
-<meta property="og:description" content="알파벳 비즈와 캐릭터 참, 꽃 비즈로 나만의 이름 키링을 만들어요. 색과 참을 고르면 3D로 미리 볼 수 있어요. 키트 4,500원.">
-<meta property="og:url" content="https://hanaseaya-pixel.github.io/bubble-preview/beads/keyring/">
-<meta property="og:image" content="https://hanaseaya-pixel.github.io/bubble-preview/beads/charms/keyrings.jpg">
-<meta property="og:locale" content="ko_KR">
-<!-- /seo -->
+<title>알파벳 이름 키링 제작 키트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -543,7 +532,7 @@ $("codeGo").addEventListener("click",()=>loadCode($("codeIn").value));
 $("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadCode($("codeIn").value);}});
 $("codeList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(!b) return; applyItem(LOADED[+b.dataset.i]); showLoaded(+b.dataset.i);});
 function allItems(){ const c=curItem(); return c?CART.concat([c]):CART.slice(); }
-function packText(items){ return "[주문 정보예요 · 지우지 말아 주세요] "+fullCode(items); }
+function packText(items){ return fullCode(items); }
 function packText0(items){ if(items.length===1) return items[0].short;
   return items.map((it,i)=>CIRC[i]+" "+it.short.replace(/^\[[^\]]*\] \/ /,"").replace(/ \/ 합계 [^\/]*$/,"")+(it.asm?" (완성품)":"")).join(" // ")+` // 총 ${items.length}개 ${won(items.reduce((a,x)=>a+x.total,0))}`; }
 function packLong(items){ return packLong0(items)+"\n\n주문 코드: "+fullCode(items); }
@@ -560,19 +549,19 @@ $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 �
   const y=st.getBoundingClientRect().top+scrollY;
   if(EMBED&&parent!==window){ try{parent.postMessage({bubbleGoto:y},"*");}catch(e){} } else st.scrollIntoView({block:"start",behavior:"smooth"}); });
 if(EMBED){ $("codeLook").style.display="none"; const b=$("toOrder"); b.hidden=false; b.textContent="주문 내용 복사 + 옵션 적용"; $("copy").hidden=true;
-  $("copyNote").innerHTML="누르면 옵션이 적용되고 <b>주문 코드</b>가 복사돼요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b> → <b>배송 시 요청사항(비고란)</b>에 붙여넣기";
-  const goBuy=(c)=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 코드를 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
+  $("copyNote").innerHTML="누르면 옵션과 <b>주문 메모</b>(주문코드)가 자동으로 들어가요 · 그다음 <b style=\"color:#D6336C\">바로 구매하기!!!</b>";
+  const goBuy=(c)=>{const g=$("goBuy"); g.innerHTML="✓ 완료! 이제 화면 맨 아래<br><span style=\"font-size:21px\">[구매하기]를 눌러 주세요!!!</span><small>"+(c===2?"주문 메모(주문코드)는 옵션 칸에 자동으로 들어갔어요":c?"주문서의 배송 시 요청사항(비고란)에 꼭 붙여넣기 (길게 눌러 붙여넣기)":"위 칸의 주문 코드를 복사해서 주문서 배송 시 요청사항(비고란)에 붙여넣어 주세요")+"</small>"; g.style.display="block";};
   let copied=false, lastText="";
   const say=toastMsg;
   const showText=()=>{const c=$("copyText"); c.style.display="block"; c.value=lastText; c.focus(); c.select();};
   b.addEventListener("click",()=>{ const items=allItems(); if(!items.length){say("이름을 먼저 넣어 주세요");return;}
     const text=packText(items); lastText=text;
-    const send=c=>{copied=c; if(!c) showText(); try{parent.postMessage({bubbleOrder:{text,extra:items[0].extra,asm:items[0].asm,items:items.map(x=>({extra:x.extra,asm:x.asm})),copied:c}},"*");}catch(e){}
+    const send=c=>{copied=c; if(!c) showText(); try{parent.postMessage({bubbleOrder:{text,extra:items[0].extra,asm:items[0].asm,items:items.map(x=>({extra:x.extra,asm:x.asm,code:"K1."+x.code})),copied:c}},"*");}catch(e){}
       clearTimeout(ordTimer); ordTimer=setTimeout(()=>say(c?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"아래 주문 내용을 복사해서 배송 시 요청사항에 붙여넣어 주세요",8000),1500);};
     try{navigator.clipboard.writeText(text).then(()=>send(true),()=>send(false));}catch(e){send(false);} });
   window.addEventListener("message",e=>{const d=e.data; if(!d||!("bubbleOrderDone" in d)) return; clearTimeout(ordTimer);
-    if(d.picked||d.bubbleOrderDone) goBuy(copied);
-    if(d.bubbleOrderDone) say("옵션과 배송 시 요청사항에 넣었어요",4000);
+    if(d.picked||d.bubbleOrderDone) goBuy(d.bubbleOrderDone?2:copied);
+    if(d.bubbleOrderDone) say("옵션과 주문 메모를 넣었어요 · 이제 구매하기!",4000);
     else if(d.picked) say(copied?"옵션을 적용하고 주문 내용도 복사했어요 · 구매하기 → 배송 시 요청사항(비고란)에 붙여넣어 주세요":"옵션을 적용했어요 · 아래 주문 내용을 복사해서 구매하기 → 배송 시 요청사항에 붙여넣어 주세요",8000);
     else say(copied?"주문 내용을 복사했어요 · 옵션은 직접 골라 주세요":"옵션은 직접 고르고, 아래 주문 내용을 복사해서 붙여넣어 주세요",8000);});
 }
