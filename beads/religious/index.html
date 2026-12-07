@@ -489,7 +489,7 @@ $("codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(
 $("codeList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(!b) return; applyCode(LOADED[+b.dataset.i]); showLoaded(+b.dataset.i,LOADED.length>1?`총 ${LOADED.length}개 · 눌러서 하나씩 보기`:"");});
 { let q=new URLSearchParams(location.search).get("code"); if(!q) try{q=decodeURIComponent(location.hash.slice(1));}catch(e){q="";} if(q&&/R1\./.test(q)){ $("codeIn").value=q; loadCode(q); } }
 initThree(); renderUI(false);
-Promise.all([fetch("charms.json?v=1").then(r=>r.json()),fetch("charms.b64.txt?v=1").then(r=>r.text())]).then(([idx,b64])=>{
+Promise.all([fetch("charms.json?v=2").then(r=>r.json()),fetch("charms.b64.txt?v=2").then(r=>r.text())]).then(([idx,b64])=>{
   const b=atob(b64.trim()),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); cdata={idx,bin:u.buffer};
   $("loading").hidden=true; makeThumbs(); renderUI(true);
 }).catch(()=>{$("loading").textContent="3D 모델을 불러오지 못했어요 · 새로고침해 주세요";});
