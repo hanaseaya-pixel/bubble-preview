@@ -194,7 +194,7 @@ header p{margin:0;color:var(--muted)}
 <div class="wrap">
   <header>
     <h1>알파벳 이름 키링 제작 키트</h1>
-    <p>O링 · 끈 · 캐릭터 참 1 · 꽃 비즈 2 · 알파벳 5 · 기타 비즈 2~3개 · 4,500원 (비즈 추가 개당 +500원)</p>
+    <p>O링 · 끈 · 캐릭터 참 1 · 꽃 비즈 2 · 알파벳 5 · 기타 비즈 2~3개</p>
   </header>
 
   <div class="setbox" id="codeLook" style="display:block;margin:0 0 14px">
@@ -221,8 +221,8 @@ header p{margin:0;color:var(--muted)}
     <div class="steps">
       <section class="step">
         <h2><span class="n">01</span>이름 · 글자 색</h2>
-        <div class="setbox noemb"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">비즈 추가 1~4개 (개당 +500원, 6~9글자) · 완성품 제작요청 +1,000원 (선택)<br>O링 고리 색은 랜덤으로 보내 드려요 · 주문 후 3~5일 안에 제작해서 보내 드려요</span></span><b>4,500원</b></div>
-        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 띄어쓰기로 나눈 칸마다 색을 고를 수 있어요 · 5글자까지 기본 가격, 6글자부터 비즈 추가 1개당 +500원 (최대 9글자)</p>
+        <div class="setbox noemb"><span><strong>제작 키트 구성품</strong><br>O링 · 끈 · 캐릭터 참 1개 · 꽃 비즈 2개 · 알파벳 5개 · 기타 비즈 2~3개<br><span class="note">비즈 추가 1~4개 (6~9글자) · 완성품 제작요청 (선택)<br>O링 고리 색은 랜덤으로 보내 드려요 · 주문 후 3~5일 안에 제작해서 보내 드려요</span></span></div>
+        <p class="note" style="margin:0 0 8px">영문 대문자 · 숫자 · 띄어쓰기로 나눈 칸마다 색을 고를 수 있어요 · 5글자까지 기본, 6글자부터 비즈 추가 (최대 9글자)</p>
         <div class="oneName"><input id="oneName" class="nin" type="text" placeholder="예: JI WOO" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="이름 (띄어쓰기로 칸 나누기)"><span class="note">띄어쓰기로 나누면 아래 1 · 2 · 3 칸에서 색을 따로 고를 수 있어요 (최대 3칸)</span></div>
         <div id="nameBoxes"></div>
         <div class="hint"><span id="cnt">0 / 8자</span><span id="bad" class="bad"></span></div>
@@ -244,7 +244,7 @@ header p{margin:0;color:var(--muted)}
 
       <section class="step">
         <h2><span class="n">04</span>주문 내용</h2>
-        <label class="optbox" id="asmBox"><input type="checkbox" id="asm"><span><b>완성품 제작요청 +1,000원</b><span class="note">선택 사항 · 직접 꿰지 않고, 다 만든 완성품으로 받아요</span></span></label>
+        <label class="optbox" id="asmBox"><input type="checkbox" id="asm"><span><b>완성품 제작요청</b><span class="note">선택 사항 · 직접 꿰지 않고, 다 만든 완성품으로 받아요</span></span></label>
         <dl class="sum">
           <dt class="noemb">구성품</dt><dd class="noemb">O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 5, 기타 비즈 2~3</dd>
           <dt>이름</dt><dd id="sText">—</dd>
@@ -255,7 +255,7 @@ header p{margin:0;color:var(--muted)}
           <dt class="px">비즈 추가</dt><dd class="px" id="sExtra">—</dd>
           <dt class="px">완성품 제작</dt><dd class="px" id="sAsm">—</dd>
         </dl>
-        <div class="total"><span>예상 금액</span><b id="sTotal">4,500원</b></div>
+        <div class="total" style="display:none"><span>예상 금액</span><b id="sTotal">4,500원</b></div>
         <p class="note noemb">배송비 별도 · 키트 1개 기준 금액이에요 · 완성품 제작을 고르지 않으면 받으신 구성품으로 직접 꿰어 만드는 제작 키트예요 · O링 고리 색은 랜덤이에요 · 주문 후 3~5일 안에 보내 드려요.</p>
         <div class="setbox noemb" id="optGuide" style="margin-top:10px"></div>
         <div class="setbox" id="cartBox"></div>
@@ -500,13 +500,13 @@ function renderUI(rebuild){
   const textOut=p.lines.map(l=>l.map(k=>k===null?" ":k).join("").trim()).filter(Boolean).join(" / ");
   const charmName=cname(charm), flTxt=`맨 앞 ${COLORS[flF][0]} · 맨 뒤 ${COLORS[flB][0]}`;
   $("sText").textContent=textOut?`${textOut} (${p.n}글자)`:"—";
-  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`:"없음 (5글자 이하)"; $("optGuide").innerHTML=`<span><strong>주문할 때 옵션을 이렇게 골라 주세요</strong><br>비즈추가수량: ${extra?extra+"개":"추가 없음(5글자 이하)"} · 추가옵션: ${asm?"완성품 제작요청":"선택 안 함"}</span>`; $("sAsm").textContent=asm?`요청 (+${won(ASM_PRICE)})`:"안 함 (직접 만드는 키트)"; $("sTotal").textContent=won(total);
+  $("sCharm").textContent=charmName; $("sFlower").textContent=flTxt; const bdTxt=`${COLORS[flF][0]} 1개 · ${COLORS[flB][0]} 2개 (꽃과 같은 색)`; $("sBead").textContent=bdTxt; $("sCord").textContent=CORDS[cordI][0]; const extra=Math.max(0,p.n-BASE_LETTERS), asm=$("asm").checked, total=SET_PRICE+extra*EXTRA_PRICE+(asm?ASM_PRICE:0); $("sExtra").textContent=extra?`${extra}개`:"없음 (5글자 이하)"; $("optGuide").innerHTML=`<span><strong>주문할 때 옵션을 이렇게 골라 주세요</strong><br>비즈추가수량: ${extra?extra+"개":"추가 없음(5글자 이하)"} · 추가옵션: ${asm?"완성품 제작요청":"선택 안 함"}</span>`; $("sAsm").textContent=asm?`요청`:"안 함 (직접 만드는 키트)"; $("sTotal").textContent=won(total);
   $("hud").textContent=p.n?`${p.n}글자 · 참 1개 · 꽃 2개`:"—";
   const per=N.segs.filter(g=>g.n).map(g=>`${g.label}: ${g.txt} (테두리 ${COLORS[g.c][0]})`);
   const order=[...front.map(cname),`[${textOut||"이름 없음"}]`,...back.map(cname)].join(" - ");
-  ORD={text:p.n?[`[이름키링${asm?" 완성품제작":""}]`,N.segs.filter(g=>g.n).map(g=>`${g.txt}(${COLORS[g.c][0]})`).join(" + "),`참 ${charmName}`,`꽃 앞 ${COLORS[flF][0]}·뒤 ${COLORS[flB][0]}`,`끈 ${CORDS[cordI][0]}`,`${p.n}글자`,...(extra?[`비즈추가 ${extra}개`]:[]),`합계 ${won(total)}`].join(" / "):"",extra,asm,name:textOut,total,code:p.n?encItem(N.segs.map(g=>g.txt),asm):""};
+  ORD={text:p.n?[`[이름키링${asm?" 완성품제작":""}]`,N.segs.filter(g=>g.n).map(g=>`${g.txt}(${COLORS[g.c][0]})`).join(" + "),`참 ${charmName}`,`꽃 앞 ${COLORS[flF][0]}·뒤 ${COLORS[flB][0]}`,`끈 ${CORDS[cordI][0]}`,`${p.n}글자`,...(extra?[`비즈추가 ${extra}개`]:[])].join(" / "):"",extra,asm,name:textOut,total,code:p.n?encItem(N.segs.map(g=>g.txt),asm):""};
   try{renderCart();}catch(e){}
-  $("copyText").value=p.n?["[알파벳 이름 키링 제작 키트]"+(asm?" 완성품 제작요청":""),`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,`기본 키트: ${won(SET_PRICE)} (알파벳 ${BASE_LETTERS}글자 포함)`,...(extra?[`비즈 추가: ${extra}개 × ${won(EXTRA_PRICE)} = ${won(extra*EXTRA_PRICE)}`]:[]),...(asm?[`완성품 제작요청: +${won(ASM_PRICE)}`]:[]),`합계: ${won(total)}`].join("\n"):"";
+  $("copyText").value=p.n?["[알파벳 이름 키링 제작 키트]"+(asm?" 완성품 제작요청":""),`구성품: O링, 끈, 캐릭터 참 1, 꽃 비즈 2, 알파벳 ${p.n}, 기타 비즈 2~3`,`구성 순서: ${order}`,`캐릭터 참: ${charmName}`,`꽃 비즈: ${flTxt}`,`기타 비즈: ${bdTxt}`,`끈 색: ${CORDS[cordI][0]}`,`알파벳: ${textOut} (${p.n}글자, 앞면 흰색)`,...per,...(extra?[`비즈 추가: ${extra}개`]:[]),...(asm?[`완성품 제작요청`]:[])].join("\n"):"";
 }
 /* 쇼핑몰 주문서에 바로 넣기 (상세설명 안에서만) */
 let ORD={text:"",extra:0,asm:false}, ordTimer=0;
@@ -534,12 +534,12 @@ $("codeList").addEventListener("click",e=>{const b=e.target.closest("button[data
 function allItems(){ const c=curItem(); return c?CART.concat([c]):CART.slice(); }
 function packText(items){ return fullCode(items); }
 function packText0(items){ if(items.length===1) return items[0].short;
-  return items.map((it,i)=>CIRC[i]+" "+it.short.replace(/^\[[^\]]*\] \/ /,"").replace(/ \/ 합계 [^\/]*$/,"")+(it.asm?" (완성품)":"")).join(" // ")+` // 총 ${items.length}개 ${won(items.reduce((a,x)=>a+x.total,0))}`; }
+  return items.map((it,i)=>CIRC[i]+" "+it.short.replace(/^\[[^\]]*\] \/ /,"").replace(/ \/ 합계 [^\/]*$/,"")+(it.asm?" (완성품)":"")).join(" // ")+` // 총 ${items.length}개`; }
 function packLong(items){ return packLong0(items)+"\n\n주문 코드: "+fullCode(items); }
 function packLong0(items){ if(items.length===1) return items[0].long;
-  return items.map((it,i)=>CIRC[i]+"번 키링\n"+it.long).join("\n\n")+"\n\n총 "+items.length+"개 · 합계 "+won(items.reduce((a,x)=>a+x.total,0)); }
+  return items.map((it,i)=>CIRC[i]+"번 키링\n"+it.long).join("\n\n")+"\n\n총 "+items.length+"개"; }
 function renderCart(){ const b=$("cartBox"); b.style.display=CART.length?"block":"none"; if(!CART.length){b.innerHTML="";return;}
-  b.innerHTML=`<strong>담은 키링 ${CART.length}개</strong>`+CART.map((it,i)=>`<div class="cartRow"><span>${CIRC[i]} ${it.name} · ${won(it.total)}${it.asm?" · 완성품":""}</span><button type="button" class="btn cartDel" data-i="${i}" aria-label="${CIRC[i]} 빼기">빼기</button></div>`).join("")
+  b.innerHTML=`<strong>담은 키링 ${CART.length}개</strong>`+CART.map((it,i)=>`<div class="cartRow"><span>${CIRC[i]} ${it.name}${it.asm?" · 완성품":""}</span><button type="button" class="btn cartDel" data-i="${i}" aria-label="${CIRC[i]} 빼기">빼기</button></div>`).join("")
     +`<div class="note" style="margin-top:8px">${ORD.text?`지금 화면의 키링까지 <b>총 ${CART.length+1}개</b>가 주문에 들어가요`:`담은 <b>${CART.length}개</b>가 주문에 들어가요`}</div>`; }
 $("cartBox").addEventListener("click",e=>{const b=e.target.closest(".cartDel"); if(!b) return; CART.splice(+b.dataset.i,1); renderCart(); toastMsg("뺐어요");});
 $("addCart").addEventListener("click",()=>{ if(!ORD.text){toastMsg("이름을 먼저 넣어 주세요");return;} if(CART.length>=8){toastMsg("한 번에 9개까지 담을 수 있어요");return;}
