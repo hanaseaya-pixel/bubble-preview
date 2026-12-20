@@ -191,15 +191,7 @@ dl.sum dd{margin:0}
       </section>
 
       <section class="step">
-        <h2><span class="n">04</span>끝 마감</h2>
-        <div class="opts" id="endOpts">
-          <button type="button" class="opt" data-v="bead">갈색 비즈 매듭 (기본)</button>
-          <button type="button" class="opt" data-v="cap">금색 마감 <small style="font-weight:700;color:var(--accent)">+500원</small></button>
-        </div>
-      </section>
-
-      <section class="step">
-        <h2><span class="n">05</span>받는 방법</h2>
+        <h2><span class="n">04</span>받는 방법</h2>
         <div class="opts" id="asmOpts">
           <button type="button" class="opt" data-v="0">키트로 받기 (기본)</button>
           <button type="button" class="opt" data-v="1">완성품 제작 요청 <small style="font-weight:700;color:var(--accent)">+1,000원</small></button>
@@ -207,8 +199,8 @@ dl.sum dd{margin:0}
       </section>
 
       <section class="step">
-        <h2><span class="n">06</span>주문 내용</h2>
-        <p class="note" style="margin:-4px 0 8px">기본 3,000원 · 왼쪽 줄 참 2개 · 비즈 5개까지 포함<br>참 3개 (왼쪽·오른쪽 합쳐서) 4,000원 · 참 4개부터 1개당 +1,500원<br>추가: 비즈 1개당 200원 (왼쪽·오른쪽 합쳐서 5개 넘으면) · 금색 마감 500원 · 완성품 제작 1,000원</p>
+        <h2><span class="n">05</span>주문 내용</h2>
+        <p class="note" style="margin:-4px 0 8px">기본 3,000원 · 왼쪽 줄 참 2개 · 비즈 5개 · 금색 마감 포함<br>참 3개 (왼쪽·오른쪽 합쳐서) 4,000원 · 참 4개부터 1개당 +1,500원<br>추가: 비즈 1개당 200원 (왼쪽·오른쪽 합쳐서 5개 넘으면) · 완성품 제작 1,000원</p>
         <dl class="sum">
           <dt>참</dt><dd id="sMain">—</dd>
           <dt>옆 줄 참</dt><dd id="sSide">—</dd>
@@ -249,14 +241,13 @@ const RECOLOR={"#7C4B00":"#70392A","#D48A41":"#D9A11E","#FFFF00":"#D9A11E","#D4B
 const GOLD="#D9A11E", BROWN="#5E301F";
 const BGS=["#DCE3EC","#FFFFFF","#F3EADF","#E9E4F2","#2B2B2E"];
 /* 상태 */
-let seq=["g","jesus","g","cross","g"], side=[], topS="knot", cordI=0, endS="bead", asm=0, bgI=0;
+let seq=["g","jesus","g","cross","g"], side=[], topS="knot", cordI=0, endS="cap", asm=0, bgI=0; // 끝은 금색 마감이 기본(0원), "bead"는 예전 주문 코드 복원용
 // 참 개수로 기본가: 참 3개 4,000원 · 1개 더할 때마다 +1,500원 · 2개 이하 3,000원
 function charmBase(n){ return n>=3?4000+(n-3)*1500:3000; }
 function priceOf(){ const won=n=>n.toLocaleString("ko-KR")+"원", extra=[];
   const mc=seq.filter(x=>!BEADN[x]).length, mb=seq.length-mc, sc=side.filter(x=>!BEADN[x]).length, sb=side.length-sc;
   const nc=Math.max(1,mc+sc), xb=Math.max(0,mb+sb-5); let t=charmBase(nc), base=t;
   if(xb){t+=xb*200; extra.push(`비즈 추가 ${xb}개 ${won(xb*200)}`);}
-  if(endS==="cap"){t+=500; extra.push("금색 마감 500원");}
   if(asm){t+=1000; extra.push("완성품 제작 1,000원");}
   return {total:t,extra,nc,xb,base}; }
 /* 주문 코드: R1.<왼쪽>~<오른쪽>~<줄><끝><완성품>  (참=CHARMS 번호 0~9, g=금색 링, b=갈색 링) */
@@ -265,7 +256,7 @@ function orderCode(){ return "R1."+tokCode(seq)+"~"+tokCode(side)+"~"+cordI+(end
 /* 여러 개 주문: 담아 둔 키링(CART) + 지금 화면의 키링 */
 const CART=[], CIRC="①②③④⑤⑥⑦⑧⑨", wonS=n=>n.toLocaleString("ko-KR")+"원";
 function snapItem(){ const p=priceOf(), nm=a=>a.map(t=>cname(t).replace(/ /g,"")).join("-"), cn=a=>a.filter(t=>!BEADN[t]).map(cname).join("·");
-  return {seq:seq.slice(),side:side.slice(),code:orderCode().slice(3),nc:p.nc,xb:p.xb,cap:endS==="cap",asm:!!asm,total:p.total,
+  return {seq:seq.slice(),side:side.slice(),code:orderCode().slice(3),nc:p.nc,xb:p.xb,cap:false,asm:!!asm,total:p.total,
     name:cn(seq)+(side.some(t=>!BEADN[t])?" / "+cn(side):""),
     lines:"왼쪽: "+nm(seq)+(side.length?"\n오른쪽: "+nm(side):"\n오른쪽 줄 없음")+"\n줄 "+CORDS[cordI][0]+" · "+(endS==="cap"?"금색 마감":"갈색 비즈 매듭")+" · "+(asm?"완성품":"키트")+" · "+wonS(p.total)}; }
 function allItems(){ return charmsOf().length?CART.concat([snapItem()]):CART.slice(); }
@@ -285,7 +276,6 @@ function renderUI(rebuild){
   $("sseq").innerHTML=seqHTML(side,"옆 줄 없음 · 아래에서 고르면 옆 줄이 생겨요");
   $("sgrid").innerHTML=CHARMS.map(([id,n])=>`<button type="button" class="ccard" data-id="${id}" title="${n}" aria-label="${n}" aria-pressed="${sv.includes(id)}"><img src="${THUMB[id]||""}" alt=""></button>`).join("");
   $("cordOpts").innerHTML=CORDS.map(([n,h,s],i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${cordI===i}"><i style="background:${h};box-shadow:inset 0 0 0 3px ${h},inset 0 0 0 5px ${s}"></i>${n}</button>`).join("");
-  for(const b of $("endOpts").children) b.setAttribute("aria-pressed",b.dataset.v===endS);
   $("bgPick").innerHTML="배경 "+BGS.map((h,i)=>`<button type="button" data-i="${i}" aria-pressed="${bgI===i}" aria-label="배경 ${i+1}" style="background:${h}"></button>`).join("");
   const ms=main;
   $("sMain").textContent=seq.length?seq.map(t=>cname(t)).join(" → "):"—";
@@ -294,7 +284,7 @@ function renderUI(rebuild){
   { const p=priceOf(); $("sPrice").innerHTML=p.total.toLocaleString("ko-KR")+"원"+(p.extra.length?`<br><small style="font-weight:500;color:var(--muted)">참 ${p.nc}개 ${p.base.toLocaleString("ko-KR")}원 + ${p.extra.join(" + ")}</small>`:""); }
   $("sAsm").textContent=asm?"완성품 제작 (+1,000원)":"키트";
   for(const b of $("asmOpts").children) b.setAttribute("aria-pressed",+b.dataset.v===asm);
-  $("sEnd").textContent=endS==="cap"?"금색 마감 (+500원)":"갈색 비즈 매듭";
+  $("sEnd").textContent=endS==="cap"?"금색 마감":"갈색 비즈 매듭";
   $("hud").textContent=`참 ${ms.length+sv.length}개`;
   $("stage").style.background=BGS[bgI];
   if(rebuild) build();
@@ -369,12 +359,11 @@ function renderCart(){ const b=$("cartBox"); b.style.display=CART.length?"block"
     +`<p class="note" style="margin:8px 0 0">담은 키링 합계 ${wonS(sum)} · 지금 화면에 고른 키링도 함께 주문에 들어가요</p>`; }
 $("cartBox").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(!b) return; CART.splice(+b.dataset.i,1); renderCart(); toast("뺐어요");});
 $("addCart").addEventListener("click",()=>{ if(!charmsOf().length){toast("참을 하나 이상 골라 주세요");return;} if(CART.length>=8){toast("한 번에 9개까지 담을 수 있어요");return;}
-  const it=snapItem(); CART.push(it); seq=["g","jesus","g","cross","g"]; side=[]; cordI=0; endS="bead"; asm=0; renderUI(true); renderCart();
+  const it=snapItem(); CART.push(it); seq=["g","jesus","g","cross","g"]; side=[]; cordI=0; endS="cap"; asm=0; renderUI(true); renderCart();
   toast(`${CIRC[CART.length-1]} ${it.name}을(를) 담았어요 · 다음 키링을 골라 주세요`);
   const st=$("cgrid").closest(".step"); st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash");
   const y=st.getBoundingClientRect().top+scrollY;
   if(EMBED&&parent!==window){ try{parent.postMessage({bubbleGoto:y},"*");}catch(e){} } else st.scrollIntoView({block:"start",behavior:"smooth"}); });
-$("endOpts").addEventListener("click",e=>{const b=e.target.closest(".opt"); if(!b) return; endS=b.dataset.v; renderUI(true);});
 $("bgPick").addEventListener("click",e=>{const b=e.target.closest("button"); if(!b) return; bgI=+b.dataset.i; renderUI(false);});
 
 /* ---------- 3D ---------- */
